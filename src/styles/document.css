@@ -1,0 +1,98 @@
+/* The saved document. Sizes are in CSS pixels: A4 is 794 x 1122.5, Letter is 816 x 1056.
+   Sheets are a pixel shorter, or the browser adds a blank page at the end. */
+.sheet { --side: 76px; position: relative; width: 794px; height: 1121px; padding: 64px var(--side) 72px; background: #fff; color: #1d2225; font: 14.5px/1.55 system-ui, "Segoe UI", sans-serif; }
+.sheet[data-size="Letter"] { width: 816px; height: 1055px; }
+.sheet * { box-sizing: border-box; }
+.sheet .katex * { box-sizing: content-box; }
+.flow { height: 100%; overflow: hidden; overflow-wrap: anywhere; }
+.flow > :first-child { margin-top: 0 !important; }
+.sheet footer { position: absolute; left: var(--side); right: var(--side); bottom: 32px; display: flex; justify-content: space-between; gap: 24px; font: 11px/1.4 "Avenir Next", "Segoe UI", sans-serif; color: #5c676d; }
+.sheet footer span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sheet footer span:last-child { white-space: nowrap; }
+
+.doc-head { margin-bottom: 30px; }
+.doc-head h1 { margin: 0 0 4px; font-size: 22px; line-height: 1.3; }
+.flow .doc-head p { margin: 0; font-size: 12.5px; color: #5c676d; }
+.flow :is(p, ul, ol) { margin: 0 0 11px; }
+.flow :is(ul, ol) { padding-left: 24px; }
+.flow li { margin: 0 0 4px; }
+.flow li :is(ul, ol) { margin: 4px 0 0; }
+.flow li.continued { list-style: none; }
+.flow :is(h1, h2, h3, h4, h5, h6) { margin: 20px 0 7px; font-size: 14.5px; line-height: 1.35; font-weight: 650; }
+.flow h1 { font-size: 21px; } .flow h2 { font-size: 18.5px; } .flow h3 { font-size: 16px; }
+.flow a { color: #0b5f86; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+.flow img { display: block; max-width: 100%; height: auto; margin: 4px 0 7px; border-radius: 6px; }
+.missing { display: block; margin: 4px 0 12px; padding: 14px 16px; border: 1.5px dashed #8a979e; color: #46545b; }
+.flow hr { margin: 20px 0; border: 0; border-top: 1px solid #cdd4d7; }
+.flow table { width: 100%; margin: 4px 0 16px; border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.flow :is(th, td) { padding: .45em .9em .45em 0; border-bottom: 1px solid #cdd4d7; text-align: left; vertical-align: top; overflow-wrap: break-word; }
+.flow th { border-bottom-color: #7d8a90; font-weight: 650; }
+.flow :is(th, td):last-child { padding-right: 0; }
+.flow .number { text-align: right; }
+.flow table.squeezed { table-layout: fixed; }
+.flow table.squeezed :is(th, td) { overflow-wrap: anywhere; }
+.flow pre { margin: 4px 0 16px; padding: 13px 16px; border-radius: 8px; background: #f1f4f5; white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 4; }
+.flow pre.cut { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.flow pre.continued { border-top-left-radius: 0; border-top-right-radius: 0; }
+.flow code { font: 12px/19px ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+.flow :not(pre) > code { padding: 1px 4px; border-radius: 4px; background: #eef1f2; font-size: .87em; line-height: 1; }
+.flow blockquote { margin: 6px 0 14px; padding-left: 14px; border-left: 3px solid #b9c4c9; }
+.flow blockquote > :last-child { margin-bottom: 0; }
+.equation { margin: 4px 0 14px; font-size: 16px; text-align: center; }
+.equation .katex-display { margin: 0; }
+.equation.wrapped .base { margin: .36em 0; }
+.equation.wrapped .katex-display > .katex { white-space: normal; text-align: left; }
+.inline-equation .katex { font-size: 1.1em; }
+
+/* Your question, as the bubble it was */
+.question { width: fit-content; max-width: 78%; margin: 24px 0 22px auto; padding: 10px 16px; border-radius: 16px; background: #eef0f1; }
+.doc-head + .question { margin-top: 0; }
+.question > :last-child { margin-bottom: 0; }
+.question img { max-width: 250px; }
+.question.cut { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.question.continued { border-top-left-radius: 0; border-top-right-radius: 0; }
+
+/* Report: reads like a written document. A short question is a heading, a long one a marked passage. */
+.as-report .sheet { --side: 104px; padding-top: 80px; padding-bottom: 88px; font: 15px/1.6 Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif; }
+.as-report .sheet footer { bottom: 42px; font: 12px/1.4 Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif; }
+.as-report .doc-head { margin: 44px 0 46px; }
+.as-report .flow > .doc-head { margin-top: 44px !important; }
+.as-report .flow .doc-head h1 { margin: 0 0 16px; font-size: 38px; line-height: 1.14; font-weight: 700; letter-spacing: -.012em; text-wrap: balance; }
+.as-report .flow .doc-head h1.long { font-size: 27px; line-height: 1.22; letter-spacing: -.006em; }
+.as-report .flow .doc-head p { font-size: 14px; color: #4d595f; }
+.as-report .flow > :is(p, ul, ol) { margin-bottom: 13px; }
+.as-report .flow :is(h1, h2, h3, h4, h5, h6) { margin: 22px 0 6px; font-size: 15px; line-height: 1.3; font-weight: 700; }
+.as-report .flow > h1 { font-size: 19px; } .as-report .flow > h2 { font-size: 18px; } .as-report .flow > h3 { font-size: 16.5px; }
+.as-report .question { width: auto; max-width: none; margin: 34px 0 16px; padding: 2px 0 2px 18px; border-left: 3px solid #1d2225; border-radius: 0; background: none; }
+.as-report .question.short { padding: 0; border: 0; }
+.as-report .flow .question .words { margin: 0 0 10px; font-size: 23px; line-height: 1.26; font-weight: 700; letter-spacing: -.006em; text-wrap: balance; }
+.as-report .question img { max-width: 300px; margin-bottom: 4px; }
+.as-report .doc-head + .question { margin-top: 0; }
+.as-report .question + :is(h1, h2, h3, h4, h5, h6) { margin-top: 0; }
+.as-report .flow img { border-radius: 2px; }
+.as-report .flow hr { width: 72px; margin: 30px auto; border-top-color: #7d8a90; }
+.as-report .flow table { margin: 8px 0 20px; border-top: 1.5px solid #1d2225; border-bottom: 1.5px solid #1d2225; font-size: 14px; line-height: 1.45; }
+.as-report .flow th { border-bottom-color: #1d2225; font-weight: 700; }
+.as-report .flow table:not(.cut) tr:last-child td { border-bottom: 0; }
+.as-report .flow pre { margin: 6px 0 20px; border: 1px solid #ccd4d7; border-radius: 3px; background: #fafbfb; line-height: 19px; }
+.as-report .flow pre.cut { border-bottom-style: dashed; border-radius: 3px 3px 0 0; }
+.as-report .flow pre.continued { border-top-style: dashed; border-radius: 0 0 3px 3px; }
+.as-report .flow :not(pre) > code { padding: 0 3px; border-radius: 2px; font-size: .83em; }
+.as-report .flow blockquote { padding-left: 20px; border-left-width: 1px; border-left-color: #7d8a90; font-style: italic; }
+
+/* Contents: under the title, before the first question */
+.as-report .flow > .contents-title { margin: 0 0 14px; font-size: 23px; line-height: 1.26; letter-spacing: -.006em; }
+.as-report .flow > .contents { margin: 0; padding: 0; list-style: none; }
+.as-report .flow .contents li { margin: 0; }
+.as-report .flow .contents a { display: flex; align-items: last baseline; gap: 8px; padding: 5px 0; line-height: 1.4; color: inherit; text-decoration: none; }
+.contents .entry { flex: 0 1 auto; max-width: 84%; }
+.contents .dots { flex: 1 1 24px; border-bottom: 1.5px dotted #8b979d; }
+.contents .page { flex: 0 0 1.7em; text-align: right; font-variant-numeric: lining-nums tabular-nums; }
+
+/* Code colours: dark enough to read when printed in grey */
+.hljs-comment, .hljs-quote { color: #5d6b72; }
+.hljs-keyword, .hljs-selector-tag, .hljs-literal, .hljs-meta { color: #9a4a00; }
+.hljs-string, .hljs-regexp, .hljs-addition, .hljs-attribute { color: #1c6b3c; }
+.hljs-number, .hljs-built_in, .hljs-type, .hljs-variable, .hljs-template-variable { color: #7a2f9c; }
+.hljs-title, .hljs-section, .hljs-name, .hljs-attr, .hljs-symbol { color: #0b5394; }
+.hljs-deletion { color: #a02020; }

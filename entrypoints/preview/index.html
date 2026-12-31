@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>PDF preview</title>
+<link rel="icon" href="/icon/32.png">
+<link rel="stylesheet" href="./style.css">
+<style id="page-rule"></style>
+</head>
+<body>
+  <main id="desk" aria-label="Document preview" tabindex="0">
+    <div id="sheets"></div>
+    <div id="problem" role="alert" hidden><h2></h2><p></p></div>
+  </main>
+  <aside aria-label="Document settings">
+    <div class="fields">
+      <p id="notice" hidden></p>
+      <div class="field">
+        <label for="title">Title</label>
+        <input id="title" type="text" autocomplete="off" maxlength="200">
+        <small>Also the file name</small>
+      </div>
+      <fieldset class="field">
+        <legend>Style</legend>
+        <div class="sizes styles">
+          <label><input type="radio" name="style" value="chat" aria-describedby="about-chat"><span class="thumb chat" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Chat</span><small id="about-chat">Looks like the conversation</small></label>
+          <label><input type="radio" name="style" value="report" aria-describedby="about-report"><span class="thumb report" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Report</span><small id="about-report">Reads like a document</small></label>
+        </div>
+      </fieldset>
+      <fieldset class="field">
+        <legend>Page size</legend>
+        <div class="sizes">
+          <label><input type="radio" name="size" value="A4"><span class="paper" aria-hidden="true"></span><span>A4</span></label>
+          <label><input type="radio" name="size" value="Letter"><span class="paper letter" aria-hidden="true"></span><span>Letter</span></label>
+        </div>
+      </fieldset>
+      <fieldset class="field shows">
+        <legend>Show under the title</legend>
+        <label><input type="checkbox" id="show-date">Date saved</label>
+        <label><input type="checkbox" id="show-link">Link to the chat</label>
+        <label id="contents-choice" hidden><input type="checkbox" id="show-contents">Contents with page numbers</label>
+      </fieldset>
+    </div>
+    <div class="finish">
+      <p id="count" role="status">Preparing the pages…</p>
+      <button type="button" id="print" disabled>Save as PDF</button>
+      <p class="hint">Your browser’s print window opens. Choose <b>Save as PDF</b> there.</p>
+    </div>
+  </aside>
+  <script type="module" src="./main.ts"></script>
+</body>
+</html>

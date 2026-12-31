@@ -1,0 +1,36 @@
+:root {
+  color-scheme: light dark;
+  --ink: light-dark(#17252d, #edf4f6); --quiet: light-dark(#53656f, #a9bbc3); --paper: light-dark(#fff, #243138); --line: light-dark(#d8e0e3, #3d4e56);
+  --deep: light-dark(#0b6480, #8fd6ea); --deeper: light-dark(#084f66, #b3e4f2); --on-deep: light-dark(#fff, #10252d); --blue: light-dark(#2795b8, #6fc7e0); --wash: light-dark(#e6f5fa, #30444d);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { width: 360px; margin: 0; background: var(--paper); color: var(--ink); font: 14px/20px "Avenir Next", "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+h1, h2, p, ul { margin: 0; padding: 0; font: inherit; }
+header { display: flex; align-items: center; gap: 8px; padding: 14px 20px 0; color: var(--deep); }
+header svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
+h1 { font-weight: 600; }
+#state { padding: 14px 20px 16px; }
+#state h2 { font-size: 18px; line-height: 24px; font-weight: 600; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+#state p { margin-top: 4px; color: var(--quiet); }
+#answers { max-height: 316px; overflow-y: auto; border-top: 1px solid var(--line); list-style: none; }
+#answers li + li { border-top: 1px solid var(--line); }
+button { border: 0; border-radius: 8px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+#answers button { display: grid; width: 100%; padding: 11px 20px 12px; border-radius: 0; text-align: left; }
+#answers button:hover { background: var(--wash); }
+#answers b, #answers span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#answers b { font-weight: 600; }
+#answers span { color: var(--quiet); }
+.primary { display: block; width: calc(100% - 40px); min-height: 40px; margin: 0 20px 20px; background: var(--deep); color: var(--on-deep); font-weight: 600; }
+#choose { margin-top: 16px; }
+#private { margin: -4px 20px 16px; color: var(--quiet); font-size: 13px; line-height: 18px; }
+.other { display: block; width: calc(100% - 40px); min-height: 40px; margin: -12px 20px 20px; color: var(--deep); font-weight: 600; }
+.other:hover { background: var(--wash); }
+.primary:hover { background: var(--deeper); }
+footer button { margin-left: auto; }
+footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 12px 8px 20px; border-top: 1px solid var(--line); color: var(--quiet); font-size: 13px; line-height: 18px; }
+footer button { min-height: 32px; padding: 0 8px; color: var(--deep); white-space: nowrap; }
+footer button:hover { background: var(--wash); }
+kbd { font: inherit; font-weight: 600; color: var(--ink); }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
+footer:not(:has(> :not([hidden]))) { display: none; }

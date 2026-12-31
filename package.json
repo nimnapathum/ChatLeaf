@@ -1,0 +1,40 @@
+{
+  "name": "chatleaf",
+  "version": "0.9.1",
+  "description": "Save the ChatGPT answers you choose as a styled PDF or clean Markdown, with pictures.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "wxt",
+    "build": "wxt build",
+    "zip": "wxt zip",
+    "store:check": "node store/check-package.mjs",
+    "store:images": "playwright test --config store/playwright.config.ts",
+    "check": "tsc --noEmit",
+    "test": "vitest run",
+    "test:browser": "playwright test",
+    "prepare": "wxt prepare"
+  },
+  "dependencies": {
+    "fflate": "^0.8.4",
+    "highlight.js": "^11.13.0",
+    "katex": "^0.19.6",
+    "turndown": "^7.2.5"
+  },
+  "devDependencies": {
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.5",
+    "@playwright/test": "^1.66.1",
+    "@types/jsdom": "^30.0.0",
+    "@types/turndown": "^5.0.6",
+    "jsdom": "^31.3.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2",
+    "wxt": "^0.21.5"
+  }
+}

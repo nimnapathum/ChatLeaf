@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ChatLeaf</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7V2h5M22 17v5h-5"/><path d="M7 5h7l4 4v10H7z"/><path d="M14 5v4h4"/></svg>
+    <h1>ChatLeaf</h1>
+  </header>
+  <main>
+    <div id="state" role="status"><h2></h2><p></p></div>
+    <ul id="answers" hidden></ul>
+    <button type="button" id="choose" class="primary" hidden>Choose several messages</button>
+    <button type="button" id="action" class="primary" hidden></button>
+    <button type="button" id="other" class="other" hidden></button>
+    <button type="button" id="back" class="other" hidden></button>
+    <p id="private">ChatLeaf reads the open chat only to save what you choose, on this computer. It sends your chat to no one.</p>
+  </main>
+  <footer><span id="shortcut"><kbd id="keys"></kbd> opens the answer on screen</span><button type="button" id="copy" hidden>Something wrong?</button></footer>
+  <script type="module" src="./main.ts"></script>
+</body>
+</html>

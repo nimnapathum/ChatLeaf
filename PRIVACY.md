@@ -1,0 +1,41 @@
+# Privacy policy
+
+Last changed: 31 December 2026
+
+ChatLeaf saves the ChatGPT messages you choose as a PDF or Markdown file. It does this on your own computer. It has no server, no accounts, no advertising and no analytics, and its makers never receive your chats.
+
+## What ChatLeaf reads
+
+ChatLeaf runs only on chatgpt.com. There it reads the chat that is open:
+
+- **To offer its Save button** and to list the answers in its toolbar window, it looks at the messages on the page. Nothing is kept.
+- **To save one answer**, it reads that answer, your question and their pictures. When the answer has long code, it scrolls through the code to read every line, then goes back to where you were.
+- **To save several messages**, it keeps a copy of the messages that pass the screen while you are choosing, because ChatGPT removes them from the page as you scroll. **Select all** does the same for the whole open chat, and only when you press it.
+
+It does not read your password, your account details, other chats or other websites.
+
+## Where it goes
+
+- The file goes to your downloads, or the text to your clipboard, when you ask for it.
+- The PDF preview gets the messages straight from the open chat tab.
+- Copies are held in memory only. They are gone when you close or reload the chat and close the preview. Copies made while choosing messages are dropped when you stop choosing, except that **Undo** can bring your ticks back for as long as its message shows.
+
+## What is stored
+
+Only your last choices in the preview: style, page size, and whether to show the date, the link and the contents. They stay in your browser and are removed when you remove ChatLeaf.
+
+## What leaves your computer
+
+Your chat is not sent to anyone. There is one kind of request:
+
+- **Pictures from other websites.** When a message you save shows a picture from another website, ChatLeaf asks that website for the picture, without cookies. The website can see the usual details of a request, such as your internet address and that it came from chatgpt.com. If the picture cannot be copied, the preview shows it from that website, as any web page would, and your browser may then send that website's own cookies.
+
+**Copy page details**, for bug reports, puts a description of the page's structure on your clipboard, without your chat text. You decide whether to send it to anyone.
+
+## Sharing and selling
+
+ChatLeaf does not sell, share or transfer your data, does not use it for advertising or credit decisions, and lets no person read it. Its use of information follows the [Chrome Web Store User Data Policy](https://developer.chrome.com/docs/webstore/program-policies/user-data-faq), including the Limited Use requirements.
+
+## Changes and questions
+
+A change in how ChatLeaf handles data will be described here and in the extension before it takes effect. For questions, use the Support link on ChatLeaf's store page.

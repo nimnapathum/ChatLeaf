@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChatLeaf mockup</title>
+<link rel="stylesheet" href="mockup.css">
+<link rel="stylesheet" href="document.css">
+<style id="page-rule">@page { size: A4; margin: 0; }</style>
+</head>
+<body>
+
+<!-- Not part of the extension: controls for trying the mockup, and a pretend browser. -->
+<div class="controls">
+  <strong>Mockup controls</strong>
+  <label for="situation">Situation</label>
+  <select id="situation">
+    <option value="normal">Everything works</option>
+    <option value="writing">An answer is still being written</option>
+    <option value="long">A long chat, 105 messages</option>
+    <option value="picture">A picture cannot be read</option>
+    <option value="changed">ChatGPT has changed its page</option>
+  </select>
+  <label class="inline"><input type="checkbox" id="dark"> Dark chat page</label>
+  <button type="button" id="reset">Start again</button>
+</div>
+<div class="browser" role="tablist" aria-label="Pretend browser tabs">
+  <button type="button" role="tab" id="tab-chat" aria-controls="chat" aria-selected="true">Rain tank size</button>
+  <button type="button" role="tab" id="tab-preview" aria-controls="preview" aria-selected="false" hidden>Preview: Rain tank size</button>
+</div>
+
+<!-- Screen 1: a stand-in for the chat page -->
+<div id="chat" class="chat" role="tabpanel" aria-labelledby="tab-chat">
+  <nav class="side" aria-label="Chats (stand-in)">
+    <p>Chats</p>
+    <ul>
+      <li aria-current="true">Rain tank size</li>
+      <li>Bus times to Kandy</li>
+      <li>Fix a dripping tap</li>
+      <li>Birthday menu ideas</li>
+    </ul>
+  </nav>
+
+  <div class="thread" id="thread">
+    <div class="messages" id="messages">
+
+      <article class="msg" data-role="prompt">
+        <div class="body">
+          <p>I want to collect rainwater from my roof. This is the roof from above. Four people live here and we each use about 80 litres a day. How big should the tank be?</p>
+          <figure data-picture="roof-sketch.png">
+            <svg viewBox="0 0 320 190" role="img" aria-label="Sketch of a roof from above, 10 metres by 9 metres">
+              <rect width="320" height="190" fill="#f3f1ea"/>
+              <g fill="none" stroke="#35424a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+                <path d="M72 38 L246 36 L248 152 L71 154 Z"/><path d="M72 38 L118 95 L71 154 M246 36 L203 94 L248 152 M118 95 L203 94"/>
+                <path stroke-width="1.5" d="M72 22 H246 M72 17 v10 M246 17 v10 M266 37 V152 M261 37 h10 M261 152 h10"/>
+              </g>
+              <g font-family="Bradley Hand, Segoe Print, cursive" font-size="16" fill="#35424a"><text x="142" y="17">10 m</text><text x="276" y="100">9 m</text></g>
+            </svg>
+          </figure>
+        </div>
+      </article>
+
+      <article class="msg" data-role="answer">
+        <div class="body">
+          <p>A tank of about <strong>8,000 litres</strong> carries you through the dry months in this example. Here is how that number comes out.</p>
+          <h3>How much the roof collects</h3>
+          <p>One millimetre of rain on one square metre gives one litre. Some of it splashes away or soaks in, so multiply by a runoff factor.</p>
+          <div class="equation"><math display="block"><mrow><msub><mi>V</mi><mtext>month</mtext></msub><mo>=</mo><mi>A</mi><mo>×</mo><mi>R</mi><mo>×</mo><mi>C</mi></mrow></math></div>
+          <p>Your roof area is <math><mrow><mi>A</mi><mo>=</mo><mn>90</mn></mrow></math> m². For metal sheets or tiles, <math><mrow><mi>C</mi><mo>=</mo><mn>0.8</mn></mrow></math> is a careful guess. The household uses 320 litres a day, or 9,600 litres in a 30-day month.</p>
+          <h3>Month by month</h3>
+          <table>
+            <thead><tr><th>Month</th><th>Rain (mm)</th><th>Collected (L)</th><th>Left over (L)</th></tr></thead>
+            <tbody>
+              <tr><td>January</td><td>90</td><td>6,480</td><td>−3,120</td></tr>
+              <tr><td>February</td><td>80</td><td>5,760</td><td>−3,840</td></tr>
+              <tr><td>March</td><td>120</td><td>8,640</td><td>−960</td></tr>
+              <tr><td>April</td><td>240</td><td>17,280</td><td>7,680</td></tr>
+              <tr><td>May</td><td>300</td><td>21,600</td><td>12,000</td></tr>
+              <tr><td>June</td><td>190</td><td>13,680</td><td>4,080</td></tr>
+            </tbody>
+          </table>
+          <p>The three dry months fall short by 7,920 litres together. These rainfall figures are examples, so replace them with the figures for your town.</p>
+        </div>
+      </article>
+
+      <article class="msg" data-role="prompt">
+        <div class="body"><p>Write that as a small Python script so I can change the numbers.</p></div>
+      </article>
+
+      <article class="msg" data-role="answer">
+        <div class="body">
+          <p>Change the first four lines to match your house, then run it.</p>
+          <pre data-language="python"><code><i>roof_m2</i> = <b>90</b>
+<i>runoff</i> = <b>0.8</b>
+<i>daily_use_l</i> = <b>4</b> * <b>80</b>
+<i>rain_mm</i> = [<b>90</b>, <b>80</b>, <b>120</b>, <b>240</b>, <b>300</b>, <b>190</b>]
+
+shortage = worst = <b>0</b>
+<u>for</u> mm <u>in</u> rain_mm:
+    collected = roof_m2 * mm * runoff
+    shortage = max(<b>0</b>, shortage + daily_use_l * <b>30</b> - collected)
+    worst = max(worst, shortage)
+
+print(<s>f"Tank size: {worst:,.0f} litres"</s>)</code></pre>
+          <p>With the numbers above it prints <code>Tank size: 7,920 litres</code>. The <code>max(0, …)</code> part resets the shortage once a wet month has refilled the tank.</p>
+        </div>
+      </article>
+
+      <article class="msg" data-role="prompt">
+        <div class="body"><p>Draw how the tank connects to the roof.</p></div>
+      </article>
+
+      <article class="msg" data-role="answer">
+        <div class="body">
+          <figure data-picture="tank-diagram.png">
+            <svg viewBox="0 0 640 340" role="img" aria-label="House with a gutter leading through a first-flush pipe into a storage tank with a tap">
+              <rect width="640" height="340" fill="#e4eff2"/><rect y="286" width="640" height="54" fill="#b9c8a6"/>
+              <rect x="70" y="150" width="230" height="136" fill="#fbf7ee"/><path d="M46 152 L185 68 L324 152 Z" fill="#a8573f"/>
+              <rect x="158" y="206" width="50" height="80" fill="#5b7582"/><rect x="96" y="184" width="38" height="38" fill="#9fc4d1"/><rect x="236" y="184" width="38" height="38" fill="#9fc4d1"/>
+              <g fill="none" stroke="#35505c" stroke-width="9" stroke-linejoin="round"><path d="M318 158 H372 V176 H470"/><path d="M372 176 V262"/></g>
+              <circle cx="372" cy="266" r="9" fill="#35505c"/>
+              <rect x="446" y="182" width="128" height="104" rx="8" fill="#2f7f97"/><rect x="446" y="216" width="128" height="70" rx="8" fill="#63b2c8"/>
+              <path d="M446 262 H424 V272" fill="none" stroke="#35505c" stroke-width="6"/>
+              <g font-family="Avenir Next, Segoe UI, sans-serif" font-size="15" fill="#1c2f38"><text x="332" y="146">Gutter</text><text x="330" y="306">First-flush pipe</text><text x="488" y="172">Tank</text><text x="404" y="252">Tap</text></g>
+            </svg>
+          </figure>
+          <p>The parts, in the order the water meets them:</p>
+          <ol>
+            <li><strong>Gutter</strong> with a leaf screen along the roof edge.</li>
+            <li><strong>First-flush pipe</strong>, which holds back the first dirty water of each rain.</li>
+            <li><strong>Tank</strong> with a tight lid and a mesh over every opening, to keep mosquitoes out.</li>
+            <li><strong>Tap</strong> a little above the bottom, so settled dirt stays in the tank.</li>
+          </ol>
+        </div>
+      </article>
+
+      <article class="msg" data-role="prompt">
+        <div class="body"><p>What should I check before I buy one?</p></div>
+      </article>
+
+      <article class="msg" data-role="answer" id="last-answer">
+        <div class="body">
+          <p>Check these four things in the shop:</p>
+          <ul>
+            <li>The base must be flat and strong. A full 8,000 litre tank weighs about 8 tonnes.</li>
+            <li>The tank should not let light in, because light helps algae grow.</li>
+            <li>There should be an overflow outlet at least as wide as the inlet.</li>
+            <li>You need a way to reach inside to clean it.</li>
+          </ul>
+          <blockquote>Do not drink stored rainwater without treating it first.</blockquote>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <div class="composer" aria-hidden="true"><span>Message box (stand-in)</span></div>
+
+  <!-- The extension on the page -->
+  <button type="button" class="cl launch" id="launch" aria-keyshortcuts="Alt+Shift+S" title="Choose messages to save (Alt+Shift+S)">
+    <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7V2h5M22 17v5h-5"/><path class="sheet-mark" d="M7 5h7l4 4v10H7z"/><path d="M14 5v4h4"/></svg>
+    <span>Save</span>
+  </button>
+
+  <section class="cl bar" id="bar" aria-label="ChatLeaf" hidden></section>
+</div>
+
+<!-- Screen 3: PDF preview -->
+<div id="preview" class="preview" role="tabpanel" aria-labelledby="tab-preview" hidden>
+  <main class="desk" id="desk" aria-label="Document preview" tabindex="0"><div id="sheets"></div></main>
+  <aside class="cl settings" aria-label="Document settings">
+    <div class="fields">
+      <p class="notice" id="notice" hidden></p>
+      <div class="field">
+        <label for="title">Title</label>
+        <input id="title" type="text" value="Rain tank size" autocomplete="off">
+      </div>
+      <fieldset class="field styles">
+        <legend>Style</legend>
+        <label><input type="radio" name="style" value="chat" checked>
+          <span class="thumb t-chat" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Chat<small>Looks like the conversation</small></span></label>
+        <label><input type="radio" name="style" value="report">
+          <span class="thumb t-report" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Report<small>Reads like a document</small></span></label>
+      </fieldset>
+      <fieldset class="field sizes">
+        <legend>Page size</legend>
+        <label><input type="radio" name="size" value="A4" checked><span>A4</span></label>
+        <label><input type="radio" name="size" value="Letter"><span>Letter</span></label>
+      </fieldset>
+      <fieldset class="field shows">
+        <legend>Show on the first page</legend>
+        <label><input type="checkbox" id="show-date" checked> Date saved</label>
+        <label><input type="checkbox" id="show-link" checked> Link to the chat</label>
+      </fieldset>
+    </div>
+    <div class="finish">
+      <p id="page-count" role="status"></p>
+      <button type="button" class="primary" id="print">Save as PDF</button>
+      <p class="hint">Your browser's print window opens. Choose “Save as PDF” there.</p>
+    </div>
+  </aside>
+</div>
+
+<div class="cl toast" id="toast" role="status" hidden></div>
+<div class="visually-hidden" id="announce" aria-live="polite"></div>
+<script src="mockup.js"></script>
+</body>
+</html>
