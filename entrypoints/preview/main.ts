@@ -1,5 +1,7 @@
 import "katex/dist/katex.min.css";
 import type { PreviewDoc } from "../../src/core/handover";
+import { BinderPage } from "../../src/preview/binder-page";
+import { compose, day, sources } from "../../src/preview/bound";
 import { contents, numberContents, questionsIn } from "../../src/preview/contents";
 import { Editor } from "../../src/preview/editor";
 import { Edits } from "../../src/preview/edits";
@@ -11,11 +13,15 @@ const find = <T extends HTMLElement>(selector: string) => document.querySelector
 const params = new URLSearchParams(location.search);
 const tabId = Number(params.get("tab"));
 const key = params.get("key") ?? "";
+/** The binder uses this page too: many parts, kept in the browser, instead of one document from one tab. */
+const bound = params.has("binder");
 
 const title = find<HTMLInputElement>("#title");
 const showDate = find<HTMLInputElement>("#show-date");
 const showLink = find<HTMLInputElement>("#show-link");
 const showContents = find<HTMLInputElement>("#show-contents");
+const showSources = find<HTMLInputElement>("#show-sources");
+const newPages = find<HTMLInputElement>("#new-pages");
 const sheets = find("#sheets");
 const WIDTH = { A4: 794, Letter: 816 };
 type Size = keyof typeof WIDTH;
@@ -30,10 +36,26 @@ let printed: HTMLElement[] | undefined;
 let wantsContents: boolean | undefined;
 let look: Look = USUAL;
 
-const isPage = () => doc.sections.every((s) => s.kind === "content");
+const isPage = () => !bound && doc.sections.every((s) => s.kind === "content");
 const ask = <T>(message: object): Promise<T | undefined> => browser.tabs.sendMessage(tabId, message).catch(() => undefined);
 
+const binder = bound ? new BinderPage({
+  list: find("#part-list"), title: () => title.value.trim(), edits: () => edits, ready, say,
+  change(act) {
+    editor!.finish();
+    act();
+    draw();
+  },
+  show: (block) => (sheets.querySelector(`[data-block="${edits!.blocks.indexOf(block)}"]`) ?? sheets.querySelector(`[data-block="${edits!.blocks.indexOf(block) + 1}"]`))?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }),
+  trouble: (on) => (find("#not-kept").hidden = !on),
+}) : undefined;
+
+function say(words: string) {
+  find(bound ? "#parts-says" : "#edit-says").textContent = words;
+}
+
 async function start() {
+  if (binder) return startBinder(binder);
   const reply = await ask<PreviewDoc>({ type: "document", key });
   if (!reply) return fail("This preview is no longer available", "The page it came from was closed or reloaded. Go back to it, press Save again, then Preview PDF.");
   doc = reply;
@@ -41,7 +63,7 @@ async function start() {
   if (isPage()) {
     document.body.classList.add("of-page");
     find("#link-label").textContent = "Link to the page";
-    find("#edit-source").textContent = "The page";
+    find("#edit-about").textContent = "Only this PDF changes. The page stays as it is.";
     find("#name-chat").textContent = "Plain";
     find("#about-chat").textContent = "Simple and compact";
   }
@@ -54,21 +76,42 @@ async function start() {
     const data = await ask<string>({ type: "picture", key, id });
     if (data) pictures.set(id, data);
   }
-  const blocks = render(doc.sections, (id) => pictures.get(id));
+  await begin(render(doc.sections, (id) => pictures.get(id)));
+}
 
-  // Everything must have its final size before it is measured.
-  sheets.className = "measuring";
-  const trial = newSheet("A4");
-  trial.append(...blocks);
-  await Promise.all([...trial.querySelectorAll("img")].map(settle));
+async function startBinder(binder: BinderPage) {
+  document.title = "Binder";
+  if (!(await BinderPage.alone())) {
+    BinderPage.showOther();
+    return fail("Your binder is open in another tab", "ChatLeaf has brought that tab to the front. You can close this one.");
+  }
+  document.body.classList.add("of-binder");
+  find("#name-chat").textContent = "Plain";
+  find("#about-chat").textContent = "Simple and compact";
+  find("#link-label").textContent = "Where each part comes from";
+  find("#shows-legend").textContent = "Show";
+  find("#edit-about").textContent = "Only the binder changes. The chats and pages stay as they are.";
+  find("#parts").hidden = find("#sources-choice").hidden = find("#pages-choice").hidden = false;
+  find("#parts .steps-place").append(find(".steps"));
+  const { blocks, title: name } = await binder.load();
+  doc = { title: name, sourceName: "", sourceUrl: "", exportedAt: new Date().toISOString(), sections: [], linked: {}, pictures: [] };
+  title.value = name || "My binder";
+  useLastChoices();
+  look = readLook(localStorage.getItem("look"));
+  showLook();
+  await begin(blocks);
+}
+
+/** Measures the blocks, then shows them as pages. */
+async function begin(blocks: HTMLElement[]) {
+  blocks = await ready(blocks);
   await document.fonts.ready;
   if (look.logo) await find<HTMLImageElement>("#logo-now").decode().catch(() => {});
-  edits = new Edits([...trial.children] as HTMLElement[]);
+  edits = new Edits(blocks);
   printed = edits.blocks;
   editor = new Editor({
-    desk: find("#desk"), sheets, tools: find("#tools"), edits, draw,
+    desk: find("#desk"), sheets, tools: find("#tools"), edits, draw, say, always: bound,
     title: () => title.focus(),
-    say: (words) => (find("#edit-says").textContent = words),
     show: ({ undo, redo, whole }) => {
       find<HTMLButtonElement>("#undo").disabled = !undo;
       find<HTMLButtonElement>("#redo").disabled = !redo;
@@ -76,10 +119,21 @@ async function start() {
       find("#remove-whole").textContent = whole ? `Remove the whole ${whole}` : "Remove a whole table or list";
     },
   });
-  showContents.checked = wantsContents ?? questionsIn(edits.blocks).length >= 3;
+  showContents.checked = wantsContents ?? (bound || questionsIn(edits.blocks).length >= 3);
+  binder?.begin();
   draw();
   find<HTMLButtonElement>("#edit").disabled = false;
-  find<HTMLButtonElement>("#print").disabled = false;
+}
+
+/** Everything must have its final size before the pages are measured. */
+async function ready(blocks: HTMLElement[]): Promise<HTMLElement[]> {
+  const place = document.createElement("div");
+  place.className = "measuring";
+  place.append(...blocks);
+  find("#desk").append(place);
+  await Promise.all([...place.querySelectorAll("img")].map(settle));
+  place.remove();
+  return [...place.children] as HTMLElement[];
 }
 
 /** Gives a picture a fixed size, so that a copy of it takes the same room before it is drawn. */
@@ -118,10 +172,10 @@ function heading(): HTMLElement {
   head.append(h1);
   if (showDate.checked) {
     const p = document.createElement("p");
-    p.textContent = `Saved on ${new Date(doc.exportedAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}`;
+    p.textContent = `Saved on ${day(doc.exportedAt)}`;
     head.append(p);
   }
-  if (showLink.checked) {
+  if (showLink.checked && !bound) {
     const p = document.createElement("p");
     const a = document.createElement("a");
     a.href = doc.sourceUrl;
@@ -153,13 +207,22 @@ function draw() {
     copy.dataset.block = String(i);
     return copy;
   }), style);
-  const canList = style === "report" && questionsIn(blocks).length > 1;
+  // One's own text in a binder stands under the title. The rest is in parts.
+  const { own, parts } = binder ? compose(body, binder.parts, showLink.checked) : { own: [], parts: [body] };
+  if (binder && showSources.checked) {
+    const last = sources(blocks, binder.parts);
+    if (last.length) parts.push(last);
+  }
+  const entries = binder ? parts.flat().filter((b) => b.matches(".part-head")) : style === "report" ? questionsIn(body) : [];
+  const canList = entries.length > 1;
   find("#contents-choice").hidden = !canList;
-  if (canList && showContents.checked) {
-    // The questions start on a new page, so the length of the contents and the page numbers do not affect each other.
-    fillPages([heading(), ...contents(body)], () => newSheet(size));
-    fillPages(body, () => newSheet(size));
-  } else fillPages([heading(), ...body], () => newSheet(size));
+  const first = [heading(), ...own];
+  // After the contents comes a new page, so the length of the contents and the page numbers do not affect each other.
+  const runs = canList && showContents.checked ? [[...first, ...contents(entries)], ...(newPages.checked && bound ? parts : [parts.flat()])]
+    : newPages.checked && bound && parts.length ? [[...first, ...parts[0]!], ...parts.slice(1)] : [[...first, ...parts.flat()]];
+  if (blocks.length) for (const run of runs) fillPages(run, () => newSheet(size));
+  find("#empty").hidden = !!blocks.length;
+  find<HTMLButtonElement>("#print").disabled = find<HTMLButtonElement>("#edit").disabled = !blocks.length;
 
   const name = title.value.trim() || "Untitled";
   const pages = [...sheets.querySelectorAll<HTMLElement>(".sheet")];
@@ -171,13 +234,14 @@ function draw() {
   });
   numberContents(pages);
   document.title = name; // the print window suggests this as the file name
-  find("#count").textContent = pages.length === 1 ? "1 page" : `${pages.length} pages`;
+  find("#count").textContent = !pages.length ? "No pages yet" : pages.length === 1 ? "1 page" : `${pages.length} pages`;
   const missing = blocks.reduce((sum, b) => sum + Number(b.matches(".missing")) + b.querySelectorAll(".missing").length, 0);
   find("#notice").textContent = `${missing} picture${missing === 1 ? " is" : "s are"} missing. The document marks where.`;
   find("#notice").hidden = !missing;
   fit();
   find("#desk").scrollTop = scrolled;
   goOn();
+  binder?.update();
 }
 
 /** Shows whole sheets when the window is narrow. Printing ignores this. */
@@ -198,19 +262,23 @@ function fail(heading: string, text: string) {
   document.body.style.gridTemplateColumns = "1fr";
 }
 
+/** A binder is read in another way than an answer, so it has its own choices. */
+const CHOICES = bound ? "binder-choices" : "choices";
 function useLastChoices() {
-  let last: { size?: Size; style?: Style; date?: boolean; link?: boolean; contents?: boolean } = {};
+  let last: { size?: Size; style?: Style; date?: boolean; link?: boolean; contents?: boolean; sources?: boolean; pages?: boolean } = {};
   try {
-    last = JSON.parse(localStorage.getItem("choices") ?? "{}");
+    last = JSON.parse(localStorage.getItem(CHOICES) ?? "{}");
   } catch { /* Start with the usual choices. */ }
   // Many people outside America use their browser in US English, so the time zone is the better guide.
   const usual: Size = /^America\//.test(Intl.DateTimeFormat().resolvedOptions().timeZone) ? "Letter" : "A4";
   const size = last.size && last.size in WIDTH ? last.size : usual;
   find<HTMLInputElement>(`[name=size][value=${size}]`).checked = true;
-  find<HTMLInputElement>(`[name=style][value=${last.style === "report" ? "report" : "chat"}]`).checked = true;
+  find<HTMLInputElement>(`[name=style][value=${(last.style ?? (bound ? "report" : "chat")) === "report" ? "report" : "chat"}]`).checked = true;
   showDate.checked = last.date ?? true;
   showLink.checked = last.link ?? true;
   wantsContents = last.contents;
+  showSources.checked = last.sources ?? true;
+  newPages.checked = last.pages ?? false;
 }
 
 const own = find<HTMLInputElement>("#look-own");
@@ -297,8 +365,28 @@ find("#undo").addEventListener("click", () => editor!.travel("undo"));
 find("#redo").addEventListener("click", () => editor!.travel("redo"));
 find("#add-first").addEventListener("click", () => editor!.addFirst());
 find("#remove-whole").addEventListener("click", () => editor!.remove(true));
-// The changes live only in this tab, so closing it by accident would lose them.
-addEventListener("beforeunload", (e) => { if (edits && edits.blocks !== printed) e.preventDefault(); });
+find("#empty-binder").addEventListener("click", () => {
+  binder!.empty();
+  find("#part-list").focus();
+});
+if (binder) {
+  let typing = 0;
+  sheets.addEventListener("input", () => {
+    clearTimeout(typing);
+    typing = window.setTimeout(() => { editor!.store(); binder.update(); }, 800);
+  });
+  document.addEventListener("visibilitychange", () => { if (document.hidden && editor) { editor.store(); binder.update(); binder.keep(); } });
+}
+// Without the binder, the changes live only in this tab, so closing it by accident would lose them.
+addEventListener("beforeunload", (e) => {
+  if (!edits) return;
+  if (binder) {
+    editor!.store();
+    binder.update();
+    binder.keep();
+  }
+  if (binder ? binder.pending : edits.blocks !== printed) e.preventDefault();
+});
 
 let waiting = 0;
 document.querySelector("aside")!.addEventListener("input", (e) => {
@@ -306,7 +394,7 @@ document.querySelector("aside")!.addEventListener("input", (e) => {
   if (e.target === showContents) wantsContents = showContents.checked;
   clearTimeout(waiting);
   waiting = window.setTimeout(draw, (e.target as HTMLElement).matches("[type=text], [type=color]") ? 200 : 0);
-  localStorage.setItem("choices", JSON.stringify({ ...picked(), date: showDate.checked, link: showLink.checked, contents: wantsContents }));
+  localStorage.setItem(CHOICES, JSON.stringify({ ...picked(), date: showDate.checked, link: showLink.checked, contents: wantsContents, ...(bound && { sources: showSources.checked, pages: newPages.checked }) }));
 });
 // Goes to the question without changing the address, which the page needs to find its document again.
 sheets.addEventListener("click", (e) => {
@@ -335,5 +423,6 @@ find("#print").addEventListener("click", () => {
 if (import.meta.env.FIREFOX) find("#way").textContent = "Save to PDF";
 start().catch((error) => {
   console.error("ChatLeaf:", error);
+  if (bound) return fail("ChatLeaf could not open your binder", "Your parts were not changed. Reload this tab. If that does not help, close the browser and open it again.");
   fail("ChatLeaf could not prepare this preview", "Go back to the page it came from and press Preview PDF again. Save Markdown still works.");
 });

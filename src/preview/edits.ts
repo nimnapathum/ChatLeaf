@@ -6,7 +6,7 @@ import { colour, markShort, words } from "./render";
  *
  * Each step replaces only the blocks it touches with changed copies, so undo needs little memory.
  */
-const HOLDERS = "ul, ol, li, blockquote, section, table, thead, tbody, tfoot, tr";
+const HOLDERS = "header, ul, ol, li, blockquote, section, table, thead, tbody, tfoot, tr";
 const ATOMS = ".inline-equation, .equation, .missing";
 let last = 0;
 
@@ -17,12 +17,10 @@ export type Added = { id: string; without: Blocks };
 export class Edits {
   private past: Blocks[] = [];
   private future: Blocks[] = [];
+  private added: Added | undefined;
 
   constructor(public blocks: Blocks) {
-    for (const piece of blocks.flatMap(piecesIn)) {
-      number(piece);
-      if (isText(piece) && piece.tagName !== "PRE") piece.replaceChildren(...tidy(piece));
-    }
+    blocks.flatMap(piecesIn).forEach(prepare);
   }
 
   get canUndo() { return this.past.length > 0; }
@@ -35,7 +33,7 @@ export class Edits {
   /** The whole table, list, quote or question that a piece is part of. */
   whole(id: string): HTMLElement | undefined {
     const block = this.blocks.find((b) => at(b, id));
-    return block?.matches(HOLDERS) ? block : undefined;
+    return block?.matches(HOLDERS) && !block.matches("header") ? block : undefined;
   }
 
   /** Puts new words into a piece. `join` makes it part of the step before. */
@@ -74,16 +72,17 @@ export class Edits {
     let added!: HTMLElement;
     this.change(id, (p) => {
       const li = p.parentElement!.closest("li");
-      const tag = filled(tail) && !above ? p.tagName.toLowerCase() : "p";
+      const head = p.closest(".part-head");
+      const tag = filled(tail) && !above && !head ? p.tagName.toLowerCase() : "p";
       added = li ? line(above ? [] : tail) : fresh(tag, above ? [] : tail);
-      if (!li) return above ? p.before(added) : p.after(added);
+      if (!li) return above ? (head ?? p).before(added) : (head ?? p).after(added);
       const item = document.createElement("li");
       item.append(added);
       if (above) return li.before(item);
       while (p.nextSibling) item.append(p.nextSibling); // what stood below stays below
       li.after(item);
     }, join);
-    return { id: added.dataset.piece!, without };
+    return (this.added = { id: added.dataset.piece!, without });
   }
 
   /** Adds an empty piece below: a list item in a list, a row in a table, and otherwise a paragraph. */
@@ -114,16 +113,25 @@ export class Edits {
         return li.after(item);
       }
       added = fresh("p", []);
-      (p.closest(".question") ?? p).after(added);
+      (p.closest(".question, .part-head") ?? p).after(added);
     });
-    return { id: added.dataset.piece!, without };
+    return (this.added = { id: added.dataset.piece!, without });
   }
 
   addFirst(): Added {
     const without = this.blocks;
     const added = fresh("p", []);
     this.step([added, ...this.blocks]);
-    return { id: added.dataset.piece!, without };
+    return (this.added = { id: added.dataset.piece!, without });
+  }
+
+  /** Puts the blocks in another order, or leaves some out. */
+  arrange = (blocks: Blocks) => this.step(blocks);
+
+  /** Adds blocks that came from outside. They are no step of their own: undo must not take them away. */
+  append(blocks: Blocks) {
+    blocks.flatMap(piecesIn).forEach(prepare);
+    for (const all of new Set([this.blocks, ...this.past, ...this.future, ...(this.added ? [this.added.without] : [])])) all.push(...blocks);
   }
 
   /** Takes back a new piece in which nothing was written. */
@@ -177,6 +185,8 @@ export class Edits {
     holder.append(this.blocks[index]!.cloneNode(true));
     how(at(holder, id)!, holder);
     holder.querySelectorAll<HTMLElement>(":scope > .question").forEach(markShort);
+    const { part } = this.blocks[index]!.dataset;
+    if (part) for (const block of holder.children) (block as HTMLElement).dataset.part = part;
     this.step([...this.blocks.slice(0, index), ...([...holder.children] as Blocks), ...this.blocks.slice(index + 1)], join);
   }
 }
@@ -186,6 +196,11 @@ const at = (block: HTMLElement, id: string) => (block.dataset.piece === id ? blo
 function piecesIn(el: HTMLElement): HTMLElement[] {
   const loose = [...el.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent!.trim());
   return el.matches(HOLDERS) && el.children.length && !loose ? ([...el.children] as HTMLElement[]).flatMap(piecesIn) : [el];
+}
+
+function prepare(piece: HTMLElement) {
+  number(piece);
+  if (isText(piece) && piece.tagName !== "PRE") piece.replaceChildren(...tidy(piece));
 }
 
 const number = (el: HTMLElement) => ((el.dataset.piece = String(++last)), el);
@@ -207,6 +222,7 @@ export const isText = (piece: HTMLElement) => !piece.matches(`${ATOMS}, hr, img`
 
 /** What the buttons call a piece. */
 export function nameOf(piece: HTMLElement): string {
+  if (piece.closest(".part-head")) return "title";
   if (piece.closest("tr")) return "row";
   if (piece.parentElement?.closest("li")) return "item";
   if (piece.matches(".equation")) return "equation";

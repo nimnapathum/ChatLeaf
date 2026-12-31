@@ -13,6 +13,7 @@ const wheel = async (page: Page, by: number, until: () => Promise<boolean>) => {
 };
 const visible = (page: Page, name: string) => async () => (await tick(page, name).count()) > 0 && (await tick(page, name).isVisible());
 test("saves messages ticked far apart, in the order of the chat", async ({ open }) => {
+  test.slow(); // it scrolls through a long chat twice
   const page = await open(longChat, CHAT);
   await start(page);
   await expect(bar(page)).toContainText("2 messages ticked"); // the answer it started from, and its question

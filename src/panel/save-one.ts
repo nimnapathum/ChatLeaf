@@ -7,6 +7,7 @@ import { bookmark } from "../core/scrolling";
 import { collectPictures } from "../core/pictures";
 import { richText } from "../core/rich-text";
 import { download, markdownFile } from "../core/save";
+import { addToBinder } from "./bind";
 import { Chooser } from "./choose";
 import { Panel, type Box, type Draft } from "./panel";
 import { boxOf, copyAndTell, describe, losses, plural, reportSaved } from "./shared";
@@ -34,6 +35,7 @@ export function startSaveOne(site: SiteAdapter, openPreview: (doc: ExportDoc) =>
     preview: async () => { if (current) await preview(current); },
     save: async () => { if (current) await save(current); },
     copy: async () => { if (current) await copy(current); },
+    bind: async () => { if (current) await bind(current); },
     includeQuestion: (on) => {
       withQuestion = on;
       if (current) openCard(current);
@@ -299,6 +301,16 @@ export function startSaveOne(site: SiteAdapter, openPreview: (doc: ExportDoc) =>
       console.error("ChatLeaf:", error);
       // After an update, the old copy of ChatLeaf on this page can no longer open tabs.
       panel.problem("The preview could not open", "If ChatLeaf was just updated, reload this page and try again.", [{ label: "Reload the page", run: () => location.reload() }, { label: "Close", run() {} }]);
+    }
+  }
+
+  async function bind(answer: SectionRef, accept = false): Promise<void> {
+    try {
+      const doc = await collect(answer, accept, (yes) => bind(answer, yes), "Add");
+      if (doc) await addToBinder(panel, doc);
+    } catch (error) {
+      console.error("ChatLeaf:", error);
+      cannotRead();
     }
   }
 

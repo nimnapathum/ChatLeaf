@@ -8,6 +8,8 @@ type Parts = {
   /** The two buttons in the margin, beside the chosen piece. */
   tools: HTMLElement;
   edits: Edits;
+  /** Undo works with the keyboard at any time, not only while the text is being edited. */
+  always?: boolean;
   draw: () => void;
   /** Called for a click on the title, which has a field of its own. */
   title: () => void;
@@ -54,7 +56,7 @@ export class Editor {
     desk.addEventListener("scroll", this.place);
     document.addEventListener("keydown", (e) => {
       const key = e.key.toLowerCase();
-      if (!this.on || !(e.metaKey || e.ctrlKey) || e.altKey || !["z", "y"].includes(key)) return;
+      if (!(this.on || this.p.always) || !(e.metaKey || e.ctrlKey) || e.altKey || !["z", "y"].includes(key)) return;
       if (this.host ? this.typed : (e.target as Element).matches("[type=text], select")) return; // the browser undoes typing
       e.preventDefault();
       this.travel(key === "y" || e.shiftKey ? "redo" : "undo");
@@ -71,10 +73,22 @@ export class Editor {
   /** Before the pages are made again. Returns what brings the choice and the caret back. */
   pause(): () => void {
     const spot = this.host && this.caret();
-    const { added } = this;
+    const { added, host } = this;
     if (this.host) this.stepped = this.p.edits.write(this.chosen, this.host, this.stepped || !!added) || this.stepped;
     this.host = undefined;
-    return () => (spot ? this.begin(this.chosen, spot, { added, stepped: this.stepped, typed: this.typed }) : this.dress());
+    return () => {
+      if (!spot || !host) return this.dress();
+      // The document drops a space at the end, but someone who is typing still needs it.
+      const same = host.tagName !== "CODE" && host.textContent?.trim() === this.p.edits.piece(this.chosen)?.textContent?.trim();
+      this.begin(this.chosen, spot, { added, stepped: this.stepped, typed: this.typed, ...(same && { nodes: [...host.childNodes] }) });
+    };
+  }
+
+  /** Puts the words typed so far into the document, while typing goes on. */
+  store() {
+    // Pasted paragraphs become pieces of their own, which has to wait for the end.
+    if (!this.host || /\n\s*\n/.test(this.host.innerText) && this.host.tagName === "P") return;
+    this.stepped = this.p.edits.write(this.chosen, this.host, this.stepped || !!this.added) || this.stepped;
   }
 
   /** Ends the typing, and makes the pages again. */
@@ -179,14 +193,14 @@ export class Editor {
     else this.choose(id, true);
   }
 
-  private begin(id: string, spot: Spot, more: { added?: Added | undefined; stepped: boolean; typed: boolean } = { stepped: false, typed: false }) {
+  private begin(id: string, spot: Spot, more: { added?: Added | undefined; stepped: boolean; typed: boolean; nodes?: Node[] } = { stepped: false, typed: false }) {
     const source = this.p.edits.piece(id);
     const all = this.parts(id);
     const view = all.find((el) => !el.classList.contains("continued")) ?? all[0];
     if (!source || !view) return;
     // A paragraph that goes on to the next page is whole again while it changes.
     all.filter((el) => el !== view && el.classList.contains("continued")).forEach((el) => el.remove());
-    view.replaceChildren(...[...source.childNodes].map((n) => n.cloneNode(true)));
+    view.replaceChildren(...(more.nodes ?? [...source.childNodes]).map((n) => n.cloneNode(true)));
     view.querySelectorAll<HTMLElement>(".inline-equation, .missing").forEach((el) => (el.contentEditable = "false"));
     view.closest(".sheet")!.classList.add("growing");
     view.classList.add("typing");

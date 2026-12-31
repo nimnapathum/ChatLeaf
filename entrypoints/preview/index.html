@@ -11,6 +11,7 @@
 <body>
   <main id="desk" aria-label="Document preview" tabindex="0">
     <div id="sheets"></div>
+    <div id="empty" hidden><h2>Your binder is empty</h2><p>Open a chat and press Save beside an answer, then <b>Add to binder</b>. Parts from different chats and pages come together here, for one PDF.</p></div>
     <div id="tools" role="group" aria-label="Chosen piece" hidden>
       <button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
       <button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 12.5h9l1-12.5M10.2 11v5M13.8 11v5"/></svg></button>
@@ -20,10 +21,19 @@
   <aside aria-label="Document settings">
     <div class="fields">
       <p id="notice" hidden></p>
+      <section id="parts" aria-labelledby="parts-title" hidden>
+        <h2 id="parts-title">Parts</h2>
+        <ol id="part-list" tabindex="-1" aria-labelledby="parts-title"></ol>
+        <p id="not-kept" role="alert" hidden>The last changes could not be kept in this browser. Save the PDF before you close this tab.</p>
+        <p id="parts-says" role="status"></p>
+        <div class="steps-place"></div>
+        <button type="button" id="empty-binder">Empty the binder</button>
+        <p class="kept">The parts are kept in this browser until you take them out. What you take out is deleted for good after you close this tab.</p>
+      </section>
       <button type="button" id="edit" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 1-4.5L16.5 4 20 7.5 8.5 19z"/><path d="m14 6.5 3.5 3.5"/></svg>Edit the text</button>
       <section id="editing" aria-labelledby="editing-title" hidden>
         <h2 id="editing-title">Click any text to change it</h2>
-        <p>Only this PDF changes. <span id="edit-source">The chat</span> stays as it is.</p>
+        <p id="edit-about">Only this PDF changes. The chat stays as it is.</p>
         <div class="steps">
           <button type="button" id="undo" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5 4 9.5 8.5 14M4.5 9.500H14a5.5 5.5 0 0 1 0 11h-4"/></svg>Undo</button>
           <button type="button" id="redo" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 5 20 9.5 15.5 14M19.5 9.500H10a5.5 5.5 0 0 0 0 11h4"/></svg>Redo</button>
@@ -57,10 +67,12 @@
         </div>
       </fieldset>
       <fieldset class="field shows">
-        <legend>Show under the title</legend>
+        <legend id="shows-legend">Show under the title</legend>
         <label><input type="checkbox" id="show-date">Date saved</label>
         <label><input type="checkbox" id="show-link"><span id="link-label">Link to the chat</span></label>
         <label id="contents-choice" hidden><input type="checkbox" id="show-contents">Contents with page numbers</label>
+        <label id="sources-choice" hidden><input type="checkbox" id="show-sources">List of sources at the end</label>
+        <label id="pages-choice" hidden><input type="checkbox" id="new-pages">Each part on a new page</label>
       </fieldset>
       <details id="look">
         <summary>Your own look</summary>

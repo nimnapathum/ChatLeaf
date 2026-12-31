@@ -2,6 +2,12 @@
 
 What changed for people who use ChatLeaf. Newest first.
 
+## 0.15.0, 31 December 2026
+
+- **Binder:** collect answers from different chats and parts of web pages with **Add to binder**, put them in order, and save them as one PDF with a contents page and a list of sources. It is kept in your browser until you empty it.
+- The PDF preview opens from private windows in Chrome and Edge too.
+- A space typed just before the pages are made again is no longer lost.
+
 ## 0.14.0, 31 December 2026
 
 - **Edit the text** in the PDF preview: click to change words, remove a paragraph, list item, table row, picture or a whole table, and add text of your own. With undo and redo.

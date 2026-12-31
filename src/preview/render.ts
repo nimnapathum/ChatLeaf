@@ -84,7 +84,7 @@ export function colour(code: HTMLElement) {
   if (hljs.getLanguage(language)) code.innerHTML = hljs.highlight(code.textContent ?? "", { language, ignoreIllegals: true }).value;
 }
 
-function place(img: HTMLImageElement, src: string | undefined) {
+export function place(img: HTMLImageElement, src: string | undefined) {
   if (src) {
     img.referrerPolicy = "no-referrer";
     img.src = src;
@@ -95,6 +95,7 @@ export function markMissing(img: HTMLImageElement) {
   const note = document.createElement("span");
   note.className = "missing";
   note.textContent = `Picture not included${img.alt ? `: ${img.alt}` : ""}`;
+  if (img.dataset.asset) Object.assign(note.dataset, { asset: img.dataset.asset, alt: img.alt });
   img.replaceWith(note);
 }
 

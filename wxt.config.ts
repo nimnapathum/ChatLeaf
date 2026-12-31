@@ -21,6 +21,8 @@ export default defineConfig({
     description: "Save the ChatGPT answers you choose as a styled PDF or clean Markdown, with pictures. Not made by or connected to OpenAI.",
     // Lets ChatLeaf onto a page only when you use its toolbar button there, and only until you leave that page.
     ...(!forStore && { permissions: browser === "firefox" ? ["activeTab"] : ["activeTab", "scripting"] }),
+    // In a private window, ChatLeaf runs apart and in memory only. Without this, Chrome cannot open the preview there. Firefox needs nothing.
+    ...(browser !== "firefox" && { incognito: "split" as const }),
     ...(browser === "firefox" && {
       browser_specific_settings: {
         gecko: {

@@ -126,6 +126,51 @@ test("changes the text in the preview", async ({ firefox }) => {
   expect(found.all).not.toContain("Sedge");
 });
 
+test("collects parts in the binder and keeps them", async ({ firefox }) => {
+  await firefox.open(chat);
+  for (const turn of ["t1", "t2"]) {
+    await firefox.point(turn);
+    await firefox.press("Save");
+    await firefox.press("Add to binder");
+    await expect.poll(() => firefox.words(".message"), { timeout: 15_000 }).toContain(turn === "t1" ? "It holds 1 part now." : "It holds 2 parts now.");
+  }
+  await firefox.press("Open binder");
+  await firefox.tab("/preview.html");
+  const ready = () => firefox.until(() => !!document.querySelector("#print:not(:disabled)") && document.querySelectorAll("#part-list li").length === 2);
+  await ready();
+  const read = () => firefox.run(() => ({
+    parts: [...document.querySelectorAll<HTMLElement>("#part-list li")].map((li) => li.dataset.id),
+    heads: [...document.querySelectorAll(".flow .part-head h2")].map((h) => h.textContent),
+    pictures: [...document.images].filter((i) => i.id !== "logo-now" && !i.naturalWidth).length,
+    trouble: !document.querySelector<HTMLElement>("#not-kept")!.hidden,
+  }));
+  const before = await read();
+  expect(before).toMatchObject({ heads: ["Rain garden plan", "Sources"], pictures: 0, trouble: false }); // one chat reads as one part
+  await firefox.run(() => document.querySelector<HTMLElement>('#part-list [data-do="down"]')!.click());
+  await firefox.shot("fx-binder");
+  await new Promise((r) => setTimeout(r, 1000));
+  await firefox.run(() => location.reload());
+  await new Promise((r) => setTimeout(r, 500));
+  await ready();
+  expect(await read()).toEqual({ ...before, parts: before.parts.toReversed() });
+});
+
+test("keeps nothing from a private window", async ({ firefox }) => {
+  await firefox.goPrivate();
+  await firefox.open(chat);
+  await firefox.point("t1");
+  await firefox.press("Save");
+  await firefox.press("Add to binder");
+  await expect.poll(() => firefox.words(".message"), { timeout: 15_000 }).toContain("The binder is off in private windows");
+  // A preview is only in memory, so it does work there.
+  await firefox.press("Close");
+  await firefox.point("t1");
+  await firefox.press("Save");
+  await firefox.press("Preview PDF");
+  await firefox.tab("/preview.html");
+  await firefox.until(() => !!document.querySelector("#print:not(:disabled)"));
+});
+
 test("opens with the keyboard", async ({ firefox }) => {
   await firefox.open(chat);
   await firefox.point("t1");

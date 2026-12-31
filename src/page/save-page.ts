@@ -2,6 +2,7 @@ import type { ExportDoc } from "../core/export-doc";
 import { collectPictures } from "../core/pictures";
 import { richText } from "../core/rich-text";
 import { download, markdownFile } from "../core/save";
+import { addToBinder } from "../panel/bind";
 import { Panel } from "../panel/panel";
 import { boxOf, copyAndTell, describe, losses, plural, reportSaved } from "../panel/shared";
 import { findPart, larger, smaller } from "./find-part";
@@ -18,7 +19,7 @@ export function startSavePage(openPreview: (doc: ExportDoc) => Promise<void>): (
   const panel = new Panel({
     open() {}, includeQuestion() {},
     choose: () => void pick(),
-    preview: () => preview(), save: () => save(), copy: () => copy(),
+    preview: () => preview(), save: () => save(), copy: () => copy(), bind: () => bind(),
     resize(larger_) {
       const next = larger_ ? larger(part) : inner.pop() ?? smaller(part);
       if (!next) return;
@@ -105,6 +106,16 @@ export function startSavePage(openPreview: (doc: ExportDoc) => Promise<void>): (
     } catch (error) {
       console.error("ChatLeaf:", error);
       cannot("The preview could not open", "If ChatLeaf was just updated, reload this page and try again.");
+    }
+  }
+
+  async function bind(accept = false): Promise<void> {
+    try {
+      const doc = await collect(accept, (yes) => void bind(yes), "Add");
+      if (doc) await addToBinder(panel, doc);
+    } catch (error) {
+      console.error("ChatLeaf:", error);
+      cannot("ChatLeaf could not read this page", "Nothing was added. Choose a smaller part, or reload the page and try again.");
     }
   }
 

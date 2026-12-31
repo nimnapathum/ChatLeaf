@@ -36,6 +36,13 @@ The card shows what will be saved. Switch **Include my question** off to save th
 
 **Any other page:** open an article, press ChatLeaf in the browser's toolbar, then **Save this page**. ChatLeaf finds the main part and leaves out menus, side columns and comments. If it chose wrongly, press **+** or **−** in the card for a larger or smaller part, or **Choose another part** and click it. The arrow keys work there too: Up is larger, Down is smaller, Left and Right go to the next part, Enter takes it.
 
+**One PDF from many places:** press **Add to binder** in the card, or in the `...` menu when you choose several messages. Do the same in other chats and on other pages. Then press **Open binder** in the message, or in the toolbar window.
+
+- Drag the parts into order, or use the arrows. The cross takes a part out, and **Undo** brings it back while the tab is open.
+- The PDF gets a title, a contents page with page numbers, a line under each part that says where it comes from, and a list of sources at the end. Each can be turned off.
+- **Edit the text** works here too. Click a part's title to give it a better name.
+- The binder stays in your browser when you close it, with your order and changes. **Empty the binder** starts a new one. There is one binder at a time, it makes PDFs only, and it is off in private windows.
+
 **With the keyboard:** `Alt+Shift+S` (`Option+Shift+S` on a Mac) opens the card. While you choose messages, Up and Down go from message to message, Space ticks, Shift+Space ticks everything in between, and Page Up, Page Down, Home and End scroll the chat. Esc goes back one step, and then returns you to where you were typing.
 
 **No Save button?** Press ChatLeaf in the browser's toolbar (the puzzle piece lists it). It says what is wrong. **Something wrong?** there leads to **Copy page details**, which copies the page's structure, without any chat text, for a bug report.
@@ -56,7 +63,7 @@ The text in the file can be selected and searched. Long code and tables continue
 - **Add text at the top** is for a note of your own, and **Remove the whole table** (or list, quote or question) takes out more at once.
 - **Undo** and **Redo** go through every step.
 
-Equations and pictures can be removed, not changed. Only the PDF changes: the chat, Markdown and copies stay as they are. The changes live in that tab, so save the PDF before you close it; the browser asks if you forget.
+Equations and pictures can be removed, not changed. Only the PDF changes: the chat, Markdown and copies stay as they are. The changes live in that tab, so save the PDF before you close it; the browser asks if you forget. Only the binder keeps its changes.
 
 **Your own look** in the preview changes the font, text size, margins and the colour of headings and links, and puts your name and logo above the title. It is remembered in this browser. A light colour is made darker, so the words stay easy to read. Your name and logo go into the PDF only.
 
@@ -100,6 +107,7 @@ For other pages, ChatLeaf uses two permissions, `activeTab` and `scripting`. The
 - On other pages, ChatLeaf saves what is on the page now. Text that loads as you scroll has to be loaded first. Videos and parts from other websites are named in the file, with a link when there is one. Browsers do not let extensions onto their own pages, their stores or PDF files.
 - A start page with many short items, such as a news front page, has no main part. Pick the part you want there.
 - Copying with formatting is tested for what reaches the clipboard, not yet inside Word or Google Docs themselves.
+- The binder is one document at a time, and is lost when you remove ChatLeaf or clear its data. Pictures that could only be linked are linked in the binder too, and can stop working later.
 - Refreshing a PDF preview works only while its page stays open.
 - When a website changes its page, ChatLeaf can stop working until its adapter is updated.
 

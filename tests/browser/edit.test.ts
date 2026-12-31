@@ -113,7 +113,7 @@ test("adds text at the top, between paragraphs, in lists and in tables", async (
   await tab.getByRole("button", { name: "Done editing" }).click();
   await expect(rows).toHaveCount(r + 1);
   await expect(rows.nth(2).locator("td").first()).toHaveText("Fern");
-  await expect(tab.locator("[tabindex='-1'], [contenteditable], .chosen")).toHaveCount(0);
+  await expect(tab.locator("#sheets :is([tabindex='-1'], [contenteditable], .chosen)")).toHaveCount(0);
   await tab.getByRole("radio", { name: "Report" }).check({ force: true });
   await expect(tab.locator(".flow")).toContainText(["Notes for the garden club."]);
   await shot(tab, "edit-report");
@@ -270,4 +270,17 @@ test("fits a narrow window, and typing goes on when the paper changes", async ({
   await expect(tab.locator(".flow li").first()).toHaveText("Plant in spring or autumn!.");
   await undo(tab).click();
   await expect(undo(tab)).toBeDisabled(); // it was one step
+});
+
+test("a space stays when the pages are made again in the middle of a sentence", async ({ open }) => {
+  const tab = await preview(await open(signedInChat, CHAT), "t1");
+  await edit(tab);
+  await tab.getByRole("button", { name: "Add text at the top" }).click();
+  for (const word of ["Read ", "this ", "first."]) {
+    await tab.keyboard.type(word);
+    await tab.evaluate(() => { document.querySelector("#title")!.dispatchEvent(new Event("input", { bubbles: true })); return new Promise((r) => setTimeout(r, 350)); });
+    await expect(typing(tab)).toBeFocused();
+  }
+  await tab.keyboard.press("Escape");
+  await expect(tab.locator(".doc-head + p")).toHaveText("Read this first.");
 });

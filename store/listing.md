@@ -30,11 +30,14 @@ The PDF preview shows the exact pages before you save them. Change the title, th
 Press Edit the text to fix a word, remove a part or add a note of your own before you save.
 Text in the PDF can be selected and searched. Long tables and code continue on the next page.
 
+ONE PDF FROM SEVERAL CHATS
+Press Add to binder on the answers you want, in any chat. Put them in order, and save them as one PDF with a contents page and a list of sources.
+
 CLEAN MARKDOWN
 For notes apps and editors: one .md file, or a .zip with an images folder when there are pictures. Equations stay as LaTeX, and code keeps its language.
 
 PRIVATE
-Your files are made on your own computer. There is no account, no server and no tracking, and your chat is sent to no one. If a message shows a picture from another website, ChatLeaf asks that website for it.
+Your files are made on your own computer. There is no account, no server and no tracking, and your chat is sent to no one. What you add to the binder stays in your browser until you take it out. If a message shows a picture from another website, ChatLeaf asks that website for it.
 
 GOOD TO KNOW
 • ChatLeaf works on the chat you have open, and only when you ask it to.

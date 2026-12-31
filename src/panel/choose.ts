@@ -7,6 +7,7 @@ import { bookmark } from "../core/scrolling";
 import { download, markdownFile } from "../core/save";
 import { scrollThrough, type Spot } from "../core/scroll-through";
 import { Selection, type Look } from "../core/selection";
+import { addToBinder } from "./bind";
 import { ICONS } from "./icons";
 import type { Box, Panel } from "./panel";
 import { boxOf, copyAndTell, join, losses, plural } from "./shared";
@@ -57,7 +58,7 @@ export class Chooser {
       <div class="buttons"><button type="button" class="primary" data-do="preview"><span>Preview PDF</span></button>
       <button type="button" class="second" data-do="save"><span>Save Markdown</span></button>
       <div class="more"><button type="button" class="icon" data-do="more" aria-label="More options" title="More options" aria-haspopup="true" aria-expanded="false">${ICONS.more}</button>
-        <div class="menu" hidden><button type="button" data-do="rich">Copy with formatting</button><button type="button" data-do="copy">Copy as Markdown</button><button type="button" data-do="clear">Untick all</button>
+        <div class="menu" hidden><button type="button" data-do="bind">Add to binder</button><button type="button" data-do="rich">Copy with formatting</button><button type="button" data-do="copy">Copy as Markdown</button><button type="button" data-do="clear">Untick all</button>
         <label class="switch"><span>Tick the question with each answer</span><input type="checkbox" role="switch" checked></label></div></div>
       <button type="button" class="icon" data-do="stop" aria-label="Stop choosing" title="Stop choosing (Esc)">${ICONS.close}</button></div>`;
     this.menu = this.bar.querySelector(".menu")!;
@@ -449,7 +450,7 @@ export class Chooser {
     text.textContent = this.filling ? "Loading long code. Esc stops it." : !waiting && this.result ? this.result : waiting ? "Some messages have not loaded yet. Scroll past them to add them."
       : n > 3 ? "Hold Shift and click to tick a whole stretch." : n ? "Ticks stay when you scroll." : "Press the box beside each message you want.";
     text.classList.toggle("alert", waiting && !this.filling);
-    for (const name of ["preview", "save", "rich", "copy", "clear"]) this.button(name).setAttribute("aria-disabled", String(!n));
+    for (const name of ["preview", "save", "bind", "rich", "copy", "clear"]) this.button(name).setAttribute("aria-disabled", String(!n));
   }
 
   private showMenu(open: boolean) {
@@ -477,6 +478,7 @@ export class Chooser {
       this.button("more").focus();
     }
     if (name === "rich" || name === "copy") void this.copy(name === "rich");
+    if (name === "bind") void this.panel.busy(button!, "", () => this.finish("bind"));
     if (name === "preview" || name === "save") void this.panel.busy(this.button(name), "Preparing…", () => this.finish(name));
   }
 
@@ -508,7 +510,7 @@ export class Chooser {
     }
   }
 
-  private async finish(kind: "preview" | "save", accept = false, again = false): Promise<void> {
+  private async finish(kind: "preview" | "save" | "bind", accept = false, again = false): Promise<void> {
     try {
       if (!accept && !(await this.fillTicked())) return;
       this.look(true, again);
@@ -526,12 +528,13 @@ export class Chooser {
         const where = words ? `Scroll to the ${one.kind === "prompt" ? "question" : "answer"} that starts “${words.length > 48 ? `${words.slice(0, 48).trim()}…` : words}” and let it load` : "Scroll past the messages that did not load";
         return this.panel.problem("Some parts are missing", `${what[0]!.toUpperCase()}${what.slice(1)}. ${where}, then try again. Or go on without.`, [
           { label: "Try again", run: () => void this.finish(kind, false, true) },
-          { label: kind === "preview" ? "Preview anyway" : "Save anyway", run: () => void this.finish(kind, true) },
-          { label: "Cancel", run: () => this.button(kind).focus() },
+          { label: `${{ preview: "Preview", save: "Save", bind: "Add" }[kind]} anyway`, run: () => void this.finish(kind, true) },
+          { label: "Cancel", run: () => this.button(kind === "bind" ? "more" : kind).focus() },
         ]);
       }
       Object.assign(doc, { assets, linked });
       if (kind === "preview") return await this.openPreview(doc);
+      if (kind === "bind") return await addToBinder(this.panel, doc);
       const file = markdownFile(doc);
       download(file);
       this.selection.clear();
@@ -544,7 +547,7 @@ export class Chooser {
       ].filter(Boolean).join(" "));
     } catch (error) {
       console.error("ChatLeaf:", error);
-      this.panel.problem(kind === "preview" ? "The preview could not open" : "The messages could not be saved", "Your ticks are still here. If ChatLeaf was just updated, reload the page and choose again.", [{ label: "Close", run: () => this.button(kind).focus() }]);
+      this.panel.problem({ preview: "The preview could not open", save: "The messages could not be saved", bind: "The messages could not be added" }[kind], "Your ticks are still here. If ChatLeaf was just updated, reload the page and choose again.", [{ label: "Close", run: () => this.button(kind === "bind" ? "more" : kind).focus() }]);
     }
   }
 

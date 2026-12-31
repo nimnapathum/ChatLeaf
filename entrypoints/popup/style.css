@@ -10,6 +10,8 @@ h1, h2, p, ul { margin: 0; padding: 0; font: inherit; }
 header { display: flex; align-items: center; gap: 8px; padding: 14px 20px 0; color: var(--deep); }
 header svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
 h1 { font-weight: 600; }
+#binder { min-height: 32px; margin: -6px -8px -6px auto; padding: 0 8px; color: var(--deep); font-weight: 600; }
+#binder:hover { background: var(--wash); }
 #state { padding: 14px 20px 16px; }
 #state h2 { font-size: 18px; line-height: 24px; font-weight: 600; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 #state p { margin-top: 4px; color: var(--quiet); }

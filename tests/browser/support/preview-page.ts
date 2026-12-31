@@ -44,7 +44,7 @@ export async function preview(page: Page, turn: string) {
   await answer.scrollIntoViewIfNeeded();
   await answer.hover({ position: { x: 20, y: 10 } });
   await saveButton(page).click();
-  const [tab] = await Promise.all([page.context().waitForEvent("page"), page.getByRole("button", { name: "Preview PDF" }).click()]);
+  const [tab] = await Promise.all([page.context().waitForEvent("page", { timeout: 10_000 }), page.getByRole("button", { name: "Preview PDF" }).click()]);
   await expect(tab.getByRole("button", { name: "Save as PDF" })).toBeEnabled({ timeout: 8_000 });
   return tab;
 }

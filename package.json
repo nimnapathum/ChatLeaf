@@ -1,6 +1,6 @@
 {
   "name": "chatleaf",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "description": "Save ChatGPT, Claude and Gemini answers, or a part of any web page, as a styled PDF or clean Markdown, with pictures.",
   "license": "MIT",
   "private": true,

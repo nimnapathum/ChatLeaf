@@ -30,6 +30,8 @@ The store wants data handling declared even when everything stays on the compute
 | Personal communications | **Yes** | A chat can be personal, so it is safer to declare it |
 | Names, addresses, health, payments, passwords, location, web history, activity | No | ChatLeaf does not look for these or record them |
 
+The binder keeps the parts a person adds, with their addresses, in the browser until they are taken out. That is website content that never leaves the computer, so the answers above stay the same.
+
 Then tick all the statements. They are true for ChatLeaf:
 
 - It does not sell or transfer data to others.
@@ -50,6 +52,7 @@ No account for ChatLeaf is needed. You need a ChatGPT chat with at least one fin
 3. Press Preview PDF. A new tab shows the pages. Save as PDF opens the browser's print window.
 4. Back in the chat, press Save again, then Save Markdown. A file goes to your downloads.
 5. Press Save, then Choose several messages. Tick a few, or press Select all, then Preview PDF.
+6. Press Save beside an answer, then Add to binder. Do the same in another chat. Press Open binder, change the order, and press Save as PDF.
 
 A public shared chat (https://chatgpt.com/share/...) also works, without signing in.
 ```

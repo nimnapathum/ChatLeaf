@@ -26,6 +26,19 @@ export class Firefox {
     await this.driver.send("WebDriver:Navigate", { url: new URL(path, "https://chatgpt.com").href });
   }
 
+  /** Goes on in a new private window, where ChatLeaf is allowed to run. */
+  async goPrivate() {
+    await this.driver.chrome(`const done = arguments[arguments.length - 1];
+      (async () => {
+        const { ExtensionPermissions } = ChromeUtils.importESModule("resource://gre/modules/ExtensionPermissions.sys.mjs");
+        const addon = (await AddonManager.getAddonsByTypes(["extension"])).find((a) => a.name === "ChatLeaf");
+        await ExtensionPermissions.add(addon.id, { permissions: ["internal:privateBrowsingAllowed"], origins: [] }, WebExtensionPolicy.getByID(addon.id).extension);
+        await addon.reload();
+      })().then(() => done(), (e) => done(String(e)));`, []).then((e) => { if (e) throw new Error(e); });
+    const { handle } = await this.driver.send("WebDriver:NewWindow", { type: "window", focus: true, private: true });
+    await this.driver.send("WebDriver:SwitchToWindow", { handle, focus: true });
+  }
+
   /** Presses ChatLeaf's real toolbar button, and then a button in its window. */
   async toolbar(button: string) {
     const result = await this.driver.chrome(`

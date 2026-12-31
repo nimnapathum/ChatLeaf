@@ -20,11 +20,14 @@ If you build ChatLeaf yourself from its source, it also runs on claude.ai and ge
 
 - The file goes to your downloads, or the text and pictures to your clipboard, when you ask for it.
 - The PDF preview gets the messages straight from the open chat tab. What you change with **Edit the text** stays in that tab, and is gone when you close it.
-- Copies are held in memory only. They are gone when you close or reload the chat and close the preview. Copies made while choosing messages are dropped when you stop choosing, except that **Undo** can bring your ticks back for as long as its message shows.
+- Copies are held in memory only, except in the binder, described below. They are gone when you close or reload the chat and close the preview. Copies made while choosing messages are dropped when you stop choosing, except that **Undo** can bring your ticks back for as long as its message shows.
 
 ## What is stored
 
-Only your last choices in the preview: style, page size, and whether to show the date, the link and the contents, and your own look: font, text size, margins, colour, and the name and logo if you add them. They stay in your browser and are removed when you remove ChatLeaf.
+Everything ChatLeaf stores stays in your browser, on your computer, and is removed when you remove ChatLeaf.
+
+- **Your last choices in the preview:** style, page size, what to show, and your own look: font, text size, margins, colour, and the name and logo if you add them.
+- **The binder, only if you use it.** When you press **Add to binder**, ChatLeaf keeps a copy of that part: its text and pictures, its title, the address it came from and the date, and later your order and changes. It is not encrypted by ChatLeaf, so someone who can use your browser profile can read it. It stays until you take the part out or press **Empty the binder**. So that Undo can work, what you take out is deleted for good only after you close the binder: the next time you open the binder, ChatLeaf's toolbar window or the browser, whichever comes first. The binder does not work in private windows.
 
 ## What leaves your computer
 

@@ -20,7 +20,7 @@ export type Draft = {
   smaller?: boolean;
 };
 
-type Actions = { open: () => void; choose: () => void; preview: () => Promise<void>; save: () => Promise<void>; copy: () => Promise<void>; includeQuestion: (on: boolean) => void; resize?: (larger: boolean) => void };
+type Actions = { open: () => void; choose: () => void; preview: () => Promise<void>; save: () => Promise<void>; copy: () => Promise<void>; bind: () => Promise<void>; includeQuestion: (on: boolean) => void; resize?: (larger: boolean) => void };
 
 const MARGIN = 12;
 
@@ -57,8 +57,9 @@ export class Panel {
           <label class="switch"><span>Include my question</span><input type="checkbox" role="switch"></label>
           <p class="warn" hidden>${ICONS.alert}<span></span></p>
           <div class="actions"><button type="button" class="primary preview" title="See the pages first, then save them"><span>Preview PDF</span></button><button type="button" class="second save" title="A text file for notes apps and editors"><span>Save Markdown</span></button><button type="button" class="second copy" aria-label="Copy with formatting" title="Copy with formatting, for Word, Google Docs or email. Plain text editors get Markdown.">${ICONS.copy}</button></div>
+          <div class="part"><button type="button" class="bind" title="Collect parts from several chats and pages, for one PDF">${ICONS.binder}<span>Add to binder</span></button></div>
           <div class="part"><button type="button" class="choose">${ICONS.ticks}<span>${page ? "Choose another part" : "Choose several messages"}</span></button>${page ? `<button type="button" class="icon smaller" aria-label="Smaller part" title="Smaller part">${ICONS.minus}</button><button type="button" class="icon larger" aria-label="Larger part" title="Larger part">${ICONS.plus}</button>` : ""}</div>
-          <p class="private">${page ? "ChatLeaf reads this page only now that you asked, to make your file on this computer. It sends the page to no one." : "ChatLeaf reads this chat only to make your file, on this computer. It sends your chat to no one."}</p>
+          <p class="private">${page ? "ChatLeaf reads this page only now that you asked, to make your file on this computer. It sends the page to no one." : "ChatLeaf reads this chat only to make your file, on this computer. It sends your chat to no one."} Add to binder keeps a copy in this browser until you take it out.</p>
         </div>
       </section>
       <div class="message" role="status" hidden></div></div>`;
@@ -75,6 +76,7 @@ export class Panel {
     this.find(".save").addEventListener("click", () => this.busy(this.find(".save"), "Saving…", actions.save));
     this.find(".preview").addEventListener("click", () => this.busy(this.find(".preview"), "Preparing…", actions.preview));
     this.find(".copy").addEventListener("click", () => this.busy(this.find(".copy"), "", actions.copy));
+    this.find(".bind").addEventListener("click", () => this.busy(this.find(".bind"), "Adding…", actions.bind));
     this.find(".choose").addEventListener("click", actions.choose);
     for (const name of ["smaller", "larger"]) this.root.querySelector(`.${name}`)?.addEventListener("click", (e) => {
       if ((e.currentTarget as Element).getAttribute("aria-disabled") !== "true") actions.resize?.(name === "larger");

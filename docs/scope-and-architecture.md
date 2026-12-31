@@ -29,6 +29,7 @@ Written 31 December 2026. "ChatLeaf" is a working name; nobody has checked it fo
 3. Special support for other sites: Claude and Gemini first. **Built in 0.11.0 and 0.12.0,** still outside the store package
 4. Safari, which needs a paid Apple developer account to publish
 5. Word and HTML files. **Copy with formatting** and **Your own look** (font, size, margins, colour, name, logo) were **built in 0.13.0**
+6. **Binder:** parts from many chats and pages in one PDF, with contents and sources. **Built in 0.15.0**
 
 ### Not planned
 
@@ -153,7 +154,7 @@ The main idea is **one clean format in the middle**. The adapter knows about the
 | `cleaner` | Build new HTML from an allowed list of tags: headings, lists, tables, code, links, equations, pictures | Pass on scripts, event handlers, styles or buttons |
 | `markdown` | Turn clean HTML into Markdown, and pack a `.zip` when there are pictures | Read the page |
 | `preview` | Apply a style, colour code, draw equations, split pages, open the print window | Load anything from the internet, except a picture from another website that could not be copied |
-| `background` | Open the preview tab beside the chat | See or keep the document |
+| `background` | Open the preview tab beside the chat, and put parts in the binder | Keep anything that was not added to the binder |
 | `panel` | The button, ticks and bar, inside a shadow root so the two designs cannot affect each other | Insert anything inside the page's own content |
 
 ### The format in the middle
@@ -207,9 +208,17 @@ Build only the ChatGPT adapter now. The interface may change when the second one
    - Long code is read in pieces. Pieces are joined only where all shared lines are equal and their places agree, because code repeats itself. At the end, the number of lines is checked against the height of the block. When in doubt, the gap is reported.
 3. The number copied is compared with the number chosen. Any gap is shown before saving.
 4. **Markdown:** the file is made in the tab and downloaded.
-5. **PDF:** the preview page asks the chat tab for the text, then for each picture, because one browser message can hold [at most 64 MiB](https://developer.chrome.com/docs/extensions/develop/concepts/messaging). Nothing is written to disk.
+5. **PDF:** the preview page asks the chat tab for the text, then for each picture, because one browser message can hold [at most 64 MiB](https://developer.chrome.com/docs/extensions/develop/concepts/messaging). Nothing is written to disk, unless you add it to the binder.
 6. The preview page waits for fonts, equations and pictures, then splits the document into pages itself. That is what makes the preview match the PDF. It keeps a heading, a question, or a line ending in a colon together with what follows. A table or code block longer than half a page is split between rows or lines, and a table repeats its header. A shorter one moves to the next page whole. Refreshing the preview works while the chat is open.
 7. The chat tab keeps the last five documents in memory. Closing or reloading it drops them.
+
+### The binder
+
+1. **Add to binder** sends the cleaned part to the background script, one picture at a time, which writes it to IndexedDB in the extension's own storage. This needs no permission.
+2. The binder is the preview page with another source. All parts are one list of blocks, and each block knows its part. So moving, renaming, removing and editing share one Undo.
+3. A part added while the binder is open is put at the end of every step in the history, so Undo never removes it.
+4. Changes are written a moment after they are made. A part that was taken out is only marked, and deleted when the binder is closed and it, the toolbar window or the browser opens next. A second binder tab is refused, so two tabs cannot overwrite each other.
+5. Private windows are refused, because what is added there must not outlive them.
 
 ## 5. Decisions
 
@@ -221,7 +230,7 @@ Build only the ChatGPT adapter now. The interface may change when the second one
 | **Read the page, not ChatGPT's private API** | The API needs your session token, is undocumented, and sits worse with OpenAI's terms | Long chats must be scrolled |
 | **Recreate the look, do not copy the page's CSS** | Page styles use generated names, may be in dark mode, and are not made for paper | It will be close to ChatGPT's look, not identical |
 | **Clean HTML in the middle**, not a custom tree | The Markdown library and the preview both accept HTML already | A little less control |
-| **The preview asks the chat tab** for the document | Private text never reaches the disk, and there is nothing to clean up. An earlier plan used IndexedDB | A preview cannot be refreshed after its chat is closed |
+| **The preview asks the chat tab** for the document | Private text never reaches the disk, and there is nothing to clean up. The binder is the one exception, and only for parts you add to it | A preview cannot be refreshed after its chat is closed |
 | Ticks float in our own layer | ChatGPT removes and redraws message content while you scroll | We must track positions |
 | Do not press ChatGPT's own Copy button | It overwrites your clipboard and breaks if the button moves | But it is a useful **test**: none of its words should be missing from ours. On newer answers it drops bold, headings and links, so ours should be better |
 
@@ -258,7 +267,7 @@ ChatLeaf/
     core/          cleaner, Markdown, formatted copy, pictures, scrolling, long code
     page/          any other website: find a part, pick one, read it
     panel/         the button, card, ticks and bar on the page
-    preview/       styles, page splitting, contents, editing, your own look
+    preview/       styles, page splitting, contents, editing, your own look, the binder
   tests/           unit/, browser/, firefox/, linux/, fixtures/
   store/           texts, images and checks for the Chrome Web Store
   docs/            this plan and the mockup

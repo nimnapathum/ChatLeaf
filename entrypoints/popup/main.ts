@@ -1,3 +1,4 @@
+import { countParts, tidyBinder } from "../../src/core/binder";
 import type { Request } from "../../src/core/handover";
 import type { Status } from "../../src/panel/save-one";
 
@@ -115,4 +116,12 @@ async function copy(details: string) {
 }
 
 find("#keys").textContent = /Mac/.test(navigator.platform) ? "Option+Shift+S" : "Alt+Shift+S";
+countParts().then((n) => {
+  find("#binder").textContent = `Open binder (${n.toLocaleString("en")})`;
+  find("#binder").hidden = !n;
+}).then(tidyBinder).catch((error) => console.error("ChatLeaf:", error));
+find("#binder").addEventListener("click", async () => {
+  await browser.runtime.sendMessage({ type: "binder" } satisfies Request);
+  window.close();
+});
 check();

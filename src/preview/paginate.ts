@@ -33,6 +33,7 @@ const px = (value: string) => parseFloat(value) || 0;
 function introduces(el: Element | undefined): boolean {
   if (!el) return false;
   if (/^H([1-6]|R)$/.test(el.tagName)) return true;
+  if (el.matches(".part-head")) return true;
   if (el.matches(".question")) return el.getBoundingClientRect().height < pageHeight / 3;
   const text = el.textContent?.trim() ?? "";
   const bold = el.children.length === 1 && el.firstElementChild!.matches("strong") && el.firstElementChild!.textContent?.trim() === text && !!text;

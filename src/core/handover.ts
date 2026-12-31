@@ -1,8 +1,9 @@
-import type { ExportDoc } from "./export-doc";
+import type { NewPart } from "./binder";
+import type { Asset, ExportDoc } from "./export-doc";
 
 /**
  * How a document gets from the chat tab to the preview tab. The preview asks the chat tab for it,
- * one picture at a time, because one browser message can hold at most 64 MiB. Nothing is stored.
+ * one picture at a time, because one browser message can hold at most 64 MiB. Nothing is stored, except what goes into the binder.
  */
 export type PreviewDoc = Omit<ExportDoc, "assets" | "exportedAt"> & { exportedAt: string; pictures: string[] };
 
@@ -14,7 +15,15 @@ export type Request =
   | { type: "page"; pick: boolean }
   | { type: "preview"; key: string }
   | { type: "document"; key: string }
-  | { type: "picture"; key: string; id: string };
+  | { type: "picture"; key: string; id: string }
+  /** Puts something into the binder: its pictures first, then the rest. */
+  | { type: "bind-picture"; part: string; id: string; data: string }
+  | { type: "bind"; part: NewPart }
+  /** Opens the binder. */
+  | { type: "binder" };
+
+/** The answer to `bind`: how many parts there are now, or why it did not work. */
+export type Bound = { parts: number } | { problem: "private" | "full" | "gone" };
 
 const KEEP = 5;
 
@@ -39,12 +48,13 @@ export class Handover {
   /** The picture as a data: address, because browser messages carry only text. */
   async picture(key: string, id: string): Promise<string | undefined> {
     const asset = this.docs.get(key)?.assets.find((a) => a.id === id);
-    if (!asset) return undefined;
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(reader.result as string);
-      reader.onerror = () => reject(reader.error);
-      reader.readAsDataURL(new Blob([asset.data as Uint8Array<ArrayBuffer>], { type: asset.type }));
-    });
+    return asset && dataUrl(asset);
   }
 }
+
+export const dataUrl = (asset: Asset) => new Promise<string>((resolve, reject) => {
+  const reader = new FileReader();
+  reader.onload = () => resolve(reader.result as string);
+  reader.onerror = () => reject(reader.error);
+  reader.readAsDataURL(new Blob([asset.data as Uint8Array<ArrayBuffer>], { type: asset.type }));
+});
