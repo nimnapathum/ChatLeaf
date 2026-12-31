@@ -26,6 +26,8 @@ SEE THE PAGES FIRST
 The PDF preview shows the exact pages before you save them. Change the title, the page size (A4 or Letter) and the style:
 • Chat looks like the conversation.
 • Report reads like a written document, with your questions as headings and a contents page with page numbers.
+
+Press Edit the text to fix a word, remove a part or add a note of your own before you save.
 Text in the PDF can be selected and searched. Long tables and code continue on the next page.
 
 CLEAN MARKDOWN

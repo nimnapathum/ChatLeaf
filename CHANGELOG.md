@@ -2,6 +2,10 @@
 
 What changed for people who use ChatLeaf. Newest first.
 
+## 0.14.0, 31 December 2026
+
+- **Edit the text** in the PDF preview: click to change words, remove a paragraph, list item, table row, picture or a whole table, and add text of your own. With undo and redo.
+
 ## 0.13.0, 31 December 2026
 
 - **Copy with formatting**, for Word, Google Docs and email. Tables, code and pictures come along, and plain text editors get Markdown from the same copy.

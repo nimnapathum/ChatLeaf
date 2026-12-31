@@ -94,6 +94,9 @@ export class Firefox {
     throw new Error(`No button "${name}"`);
   }
 
+  click = (x: number, y: number) => this.mouse([{ x, y }], true);
+  type = (keys: string) => this.driver.send("WebDriver:PerformActions", { actions: [{ type: "key", id: "keys", actions: [...keys].flatMap((value) => [{ type: "keyDown", value }, { type: "keyUp", value }]) }] });
+
   /** Alt+Shift+S */
   shortcut = () => this.driver.send("WebDriver:PerformActions", { actions: [{ type: "key", id: "keys", actions: [
     ...["\uE00A", "\uE008", "S"].map((value) => ({ type: "keyDown", value })),

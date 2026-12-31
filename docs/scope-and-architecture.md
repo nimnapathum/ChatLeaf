@@ -90,7 +90,7 @@ Try it in the [clickable mockup](mockup/index.html): open the file in a browser.
    ```
 
    The `...` menu holds **Copy with formatting**, **Copy as Markdown**, **Untick all** and **Tick the question with each answer**, which is on at first. Ticking an answer then ticks your question too, where you can see it and untick it. What is ticked is exactly what you get. The bar sits just above the message box.
-3. **PDF preview**, in its own tab. The document fills the page exactly as it will print. A side panel holds style, page size, title, whether to show the date and link, and, folded away, **Your own look**. Each change shows at once. The main button is **Save as PDF**, which opens the browser's print window.
+3. **PDF preview**, in its own tab. The document fills the page exactly as it will print. A side panel holds style, page size, title, whether to show the date and link, and, folded away, **Your own look**. Each change shows at once. The main button is **Save as PDF**, which opens the browser's print window. **Edit the text** changes the words on the pages themselves: the document is a list of pieces (`src/preview/edits.ts`), every change makes a new list, and the pages are made again from it, so edits survive another style or paper size.
 
 Style and page choices belong in the preview, because that is where you can see their effect. This keeps the chat page simple.
 
@@ -258,7 +258,7 @@ ChatLeaf/
     core/          cleaner, Markdown, formatted copy, pictures, scrolling, long code
     page/          any other website: find a part, pick one, read it
     panel/         the button, card, ticks and bar on the page
-    preview/       styles, page splitting, contents, your own look
+    preview/       styles, page splitting, contents, editing, your own look
   tests/           unit/, browser/, firefox/, linux/, fixtures/
   store/           texts, images and checks for the Chrome Web Store
   docs/            this plan and the mockup

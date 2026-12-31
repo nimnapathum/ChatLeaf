@@ -18,6 +18,7 @@ The automatic tests use invented chats only. Do these in your own signed-in Chat
 - [ ] **Select all** in a long chat. Check the first and last message.
 - [ ] Report style: click an entry in the contents, in the preview and in the saved PDF.
 - [ ] A public shared chat, while signed out.
+- [ ] **Edit the text**: change a word, remove a paragraph, add a note at the top, undo, and save the PDF.
 - [ ] Dark mode, a narrow window, and the keyboard only.
 - [ ] Claude and Gemini, before the store package includes them: code, equations, pictures you uploaded and made, and Select all in a long chat. Then change `wxt.config.ts`, the store texts and `PRIVACY.md`.
 - [ ] Saving any website, before the store package includes it: explain `activeTab` and `scripting` in `privacy-answers.md`, and allow them in `check-package.mjs`.

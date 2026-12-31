@@ -24,10 +24,15 @@ export function render(sections: Section[], picture: PictureSource): HTMLElement
     const question = document.createElement("section");
     question.className = "question";
     question.append(...blocks);
-    const text = blocks.filter((b) => b.textContent?.trim());
-    if (text.length === 1 && text[0]!.textContent!.trim().length <= 120 && !text[0]!.querySelector("br")) question.classList.add("short");
+    markShort(question);
     return [question];
   });
+}
+
+/** A short question can be a heading in a report. */
+export function markShort(question: HTMLElement) {
+  const text = [...question.children].filter((b) => b.textContent?.trim());
+  question.classList.toggle("short", text.length === 1 && text[0]!.textContent!.trim().length <= 120 && !text[0]!.querySelector("br"));
 }
 
 export type Style = "chat" | "report";
@@ -50,7 +55,7 @@ export function restyle(blocks: HTMLElement[], style: Style): HTMLElement[] {
 }
 
 /** What someone wrote, without the note that stands in for a lost picture. */
-function words(el: Element): string {
+export function words(el: Element): string {
   const copy = el.cloneNode(true) as Element;
   copy.querySelectorAll(".missing").forEach((m) => m.remove());
   return copy.textContent?.trim() ?? "";
@@ -74,7 +79,7 @@ function equation(el: HTMLElement) {
   el.replaceWith(out);
 }
 
-function colour(code: HTMLElement) {
+export function colour(code: HTMLElement) {
   const language = code.getAttribute("data-language") ?? "";
   if (hljs.getLanguage(language)) code.innerHTML = hljs.highlight(code.textContent ?? "", { language, ignoreIllegals: true }).value;
 }

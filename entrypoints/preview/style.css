@@ -7,7 +7,7 @@ body { display: grid; grid-template-columns: 1fr 320px; background: var(--desk);
 button, input { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 
-#desk { overflow: auto; padding: 44px 36px; }
+#desk { position: relative; overflow: auto; padding: 44px 36px; }
 #desk:focus-visible { outline-offset: -4px; }
 #sheets { display: grid; gap: 44px; width: max-content; margin: 0 auto; }
 #sheets.measuring { visibility: hidden; }
@@ -30,6 +30,26 @@ aside { display: flex; flex-direction: column; min-height: 0; border-left: 1px s
 .field > label, legend { display: block; margin: 0 0 8px; padding: 0; font-weight: 600; }
 .field small { display: block; margin-top: 6px; font-size: 13px; line-height: 18px; color: var(--quiet); }
 #title { width: 100%; min-height: 42px; padding: 8px 12px; border: 1px solid #7b8d96; border-radius: 8px; background: #fff; }
+#edit, #edit-done, .steps button { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 42px; border: 1px solid var(--deep); border-radius: 8px; background: #fff; color: var(--deep); font-weight: 600; cursor: pointer; }
+#edit { margin: 0 0 28px; }
+#edit:hover, #edit-done:hover, .steps button:hover:enabled { background: var(--wash); }
+#edit:disabled, .steps button:disabled { border-color: var(--line); color: var(--quiet); cursor: default; }
+#edit svg, .steps svg, #tools svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+#editing { margin: -8px -8px 28px; padding: 16px; border-radius: 8px; background: var(--wash); }
+#editing h2 { margin: 0 0 4px; font-size: 15px; line-height: 22px; font-weight: 600; }
+#editing p { margin: 0 0 14px; font-size: 14px; line-height: 20px; }
+.steps { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+.steps button:disabled { background: none; }
+#add-first, #remove-whole { display: block; min-height: 36px; margin-left: -8px; padding: 0 8px; border: 0; border-radius: 8px; background: none; color: var(--deep); font-weight: 600; cursor: pointer; }
+#add-first:hover, #remove-whole:hover:enabled { background: #fff; }
+#remove-whole:disabled { color: var(--quiet); font-weight: 400; cursor: default; }
+#editing summary { min-height: 36px; padding: 7px 0; font-size: 14px; color: var(--ink); cursor: pointer; }
+#editing dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 0 0 10px; font-size: 14px; line-height: 20px; }
+#editing dt { font-weight: 600; }
+#editing dd { margin: 0; }
+#editing #edit-says { min-height: 20px; margin: 4px 0 8px; color: var(--deeper); }
+#edit-done { border-color: transparent; background: var(--deep); color: #fff; }
+#edit-done:hover { background: var(--deeper); }
 .sizes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .sizes label { position: relative; display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
 .sizes label:hover { background: var(--wash); }
@@ -88,6 +108,30 @@ aside { display: flex; flex-direction: column; min-height: 0; border-left: 1px s
 .question { scroll-margin-top: 72px; }
 .question:focus { outline: none; }
 
+/* Editing. The marks lie outside the text, so nothing on the page moves. */
+.editing .flow { display: flow-root; overflow: visible; }
+.editing [data-piece] { border-radius: 2px; cursor: text; }
+.editing [data-piece].fixed { cursor: pointer; }
+.editing [data-piece]:hover { outline: 1.5px solid #9fcfdf; outline-offset: 4px; }
+.editing [data-piece].chosen { outline: 2px solid var(--blue); outline-offset: 4px; }
+.editing :is(td, th)[data-piece]:is(:hover, .chosen) { outline-offset: -1px; }
+.editing .typing.chosen { background: #f4fbfd; outline-color: var(--deep); white-space: pre-wrap; }
+.editing [data-piece] [role="textbox"]:focus { outline: none; }
+.editing .going, .editing .going [data-piece], .editing [data-piece].going { outline-color: #b3261e; background: #fdf0ee; }
+.editing tr.going { outline: 2px solid #b3261e; }
+.editing tr.going .chosen { outline: none; }
+.editing .doc-head h1 { cursor: text; }
+.blank { min-height: 1.55em; }
+.blank::before { content: "Type here"; color: #6b7a82; }
+.growing { height: auto !important; min-height: 1121px; }
+.growing[data-size="Letter"] { min-height: 1055px; }
+.growing .flow { height: auto; }
+#tools { position: absolute; z-index: 1; display: grid; border-radius: 8px; background: var(--ink); color: #fff; box-shadow: 0 2px 8px rgb(23 37 45 / .25); }
+#tools button { position: relative; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 8px; background: none; color: inherit; cursor: pointer; }
+#tools button:hover { background: #3a4d57; }
+#tools button:last-child:hover { background: #b3261e; }
+#tools button:is(:hover, :focus-visible)::after { content: attr(aria-label); position: absolute; right: calc(100% + 8px); padding: 4px 10px; border-radius: 6px; background: var(--ink); color: #fff; font-size: 13px; line-height: 20px; white-space: nowrap; pointer-events: none; }
+
 @media (max-width: 760px) {
   html, body { height: auto; }
   body { display: block; }
@@ -96,7 +140,8 @@ aside { display: flex; flex-direction: column; min-height: 0; border-left: 1px s
 }
 @media print {
   html, body { display: block; height: auto; background: #fff; }
-  aside, #problem { display: none; }
+  aside, #problem, #tools { display: none !important; }
+  .editing .flow [data-piece] { outline: none !important; }
   #desk { overflow: visible; height: auto; padding: 0; }
   #sheets { display: block; width: auto; margin: 0; zoom: 1 !important; }
   .sheet { break-after: page; print-color-adjust: exact; -webkit-print-color-adjust: exact; }

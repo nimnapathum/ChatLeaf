@@ -1,6 +1,8 @@
 import "katex/dist/katex.min.css";
 import type { PreviewDoc } from "../../src/core/handover";
 import { contents, numberContents, questionsIn } from "../../src/preview/contents";
+import { Editor } from "../../src/preview/editor";
+import { Edits } from "../../src/preview/edits";
 import { applyLook, letterhead, readLook, smallLogo, USUAL, type Look } from "../../src/preview/look";
 import { fillPages } from "../../src/preview/paginate";
 import { markMissing, render, restyle, type Style } from "../../src/preview/render";
@@ -19,8 +21,11 @@ const WIDTH = { A4: 794, Letter: 816 };
 type Size = keyof typeof WIDTH;
 
 let doc: PreviewDoc;
-/** The finished blocks. Each layout works on a copy. */
-let blocks: HTMLElement[] = [];
+/** The finished blocks, with what someone changed in them. Each layout works on a copy. */
+let edits: Edits | undefined;
+let editor: Editor | undefined;
+/** The document as it was last given to the print window. */
+let printed: HTMLElement[] | undefined;
 /** What someone chose for the contents. Until then, the number of questions decides. */
 let wantsContents: boolean | undefined;
 let look: Look = USUAL;
@@ -36,6 +41,7 @@ async function start() {
   if (isPage()) {
     document.body.classList.add("of-page");
     find("#link-label").textContent = "Link to the page";
+    find("#edit-source").textContent = "The page";
     find("#name-chat").textContent = "Plain";
     find("#about-chat").textContent = "Simple and compact";
   }
@@ -48,7 +54,7 @@ async function start() {
     const data = await ask<string>({ type: "picture", key, id });
     if (data) pictures.set(id, data);
   }
-  blocks = render(doc.sections, (id) => pictures.get(id));
+  const blocks = render(doc.sections, (id) => pictures.get(id));
 
   // Everything must have its final size before it is measured.
   sheets.className = "measuring";
@@ -57,14 +63,22 @@ async function start() {
   await Promise.all([...trial.querySelectorAll("img")].map(settle));
   await document.fonts.ready;
   if (look.logo) await find<HTMLImageElement>("#logo-now").decode().catch(() => {});
-  const missing = trial.querySelectorAll(".missing").length;
-  if (missing) {
-    find("#notice").textContent = `${missing} picture${missing === 1 ? " is" : "s are"} missing. The document marks where.`;
-    find("#notice").hidden = false;
-  }
-  blocks = [...trial.children] as HTMLElement[];
-  showContents.checked = wantsContents ?? questionsIn(blocks).length >= 3;
+  edits = new Edits([...trial.children] as HTMLElement[]);
+  printed = edits.blocks;
+  editor = new Editor({
+    desk: find("#desk"), sheets, tools: find("#tools"), edits, draw,
+    title: () => title.focus(),
+    say: (words) => (find("#edit-says").textContent = words),
+    show: ({ undo, redo, whole }) => {
+      find<HTMLButtonElement>("#undo").disabled = !undo;
+      find<HTMLButtonElement>("#redo").disabled = !redo;
+      find<HTMLButtonElement>("#remove-whole").disabled = !whole;
+      find("#remove-whole").textContent = whole ? `Remove the whole ${whole}` : "Remove a whole table or list";
+    },
+  });
+  showContents.checked = wantsContents ?? questionsIn(edits.blocks).length >= 3;
   draw();
+  find<HTMLButtonElement>("#edit").disabled = false;
   find<HTMLButtonElement>("#print").disabled = false;
 }
 
@@ -126,13 +140,19 @@ const picked = () => ({
 });
 
 function draw() {
+  const goOn = editor!.pause();
+  const { blocks } = edits!;
   const { size, style } = picked();
   const scrolled = find("#desk").scrollTop;
   find("#page-rule").textContent = `@page { size: ${size}; margin: 0; }`;
   sheets.className = `as-${style}`;
   sheets.style.zoom = "1";
   sheets.replaceChildren();
-  const body = restyle(blocks.map((b) => b.cloneNode(true) as HTMLElement), style);
+  const body = restyle(blocks.map((b, i) => {
+    const copy = b.cloneNode(true) as HTMLElement;
+    copy.dataset.block = String(i);
+    return copy;
+  }), style);
   const canList = style === "report" && questionsIn(blocks).length > 1;
   find("#contents-choice").hidden = !canList;
   if (canList && showContents.checked) {
@@ -152,8 +172,12 @@ function draw() {
   numberContents(pages);
   document.title = name; // the print window suggests this as the file name
   find("#count").textContent = pages.length === 1 ? "1 page" : `${pages.length} pages`;
+  const missing = blocks.reduce((sum, b) => sum + Number(b.matches(".missing")) + b.querySelectorAll(".missing").length, 0);
+  find("#notice").textContent = `${missing} picture${missing === 1 ? " is" : "s are"} missing. The document marks where.`;
+  find("#notice").hidden = !missing;
   fit();
   find("#desk").scrollTop = scrolled;
+  goOn();
 }
 
 /** Shows whole sheets when the window is narrow. Printing ignores this. */
@@ -163,6 +187,7 @@ function fit() {
   const desk = find("#desk");
   const room = desk.clientWidth - parseFloat(getComputedStyle(desk).paddingLeft) * 2;
   sheets.style.zoom = String(Math.min(1, room / WIDTH[sheet.dataset.size as Size]));
+  editor?.place();
 }
 
 function fail(heading: string, text: string) {
@@ -239,7 +264,7 @@ find("#look-logo").addEventListener("change", async (e) => {
     showLogo();
     await find<HTMLImageElement>("#logo-now").decode();
     find("#logo-says").textContent = keepLook() ? "It stays in this browser" : "It is too large to remember, so add it again next time";
-    if (blocks.length) draw();
+    if (edits) draw();
   } catch {
     find("#logo-says").textContent = "This picture could not be opened. Try a PNG or JPEG file.";
   }
@@ -250,18 +275,34 @@ find("#logo-off").addEventListener("click", () => {
   keepLook();
   showLogo();
   find("#look-logo").focus();
-  if (blocks.length) draw();
+  if (edits) draw();
 });
 find("#look-reset").addEventListener("click", () => {
   look = USUAL;
   keepLook();
   showLook();
-  if (blocks.length) draw();
+  if (edits) draw();
 });
+
+const editing = (on: boolean) => {
+  editor!.turn(on);
+  find("#edit").hidden = on;
+  find("#editing").hidden = !on;
+  find("#edit-says").textContent = "";
+  find(on ? "#edit-done" : "#edit").focus();
+};
+find("#edit").addEventListener("click", () => editing(true));
+find("#edit-done").addEventListener("click", () => editing(false));
+find("#undo").addEventListener("click", () => editor!.travel("undo"));
+find("#redo").addEventListener("click", () => editor!.travel("redo"));
+find("#add-first").addEventListener("click", () => editor!.addFirst());
+find("#remove-whole").addEventListener("click", () => editor!.remove(true));
+// The changes live only in this tab, so closing it by accident would lose them.
+addEventListener("beforeunload", (e) => { if (edits && edits.blocks !== printed) e.preventDefault(); });
 
 let waiting = 0;
 document.querySelector("aside")!.addEventListener("input", (e) => {
-  if (!blocks.length) return;
+  if (!edits) return;
   if (e.target === showContents) wantsContents = showContents.checked;
   clearTimeout(waiting);
   waiting = window.setTimeout(draw, (e.target as HTMLElement).matches("[type=text], [type=color]") ? 200 : 0);
@@ -278,9 +319,16 @@ sheets.addEventListener("click", (e) => {
   question?.focus({ preventScroll: true });
 });
 addEventListener("resize", fit);
-find("#print").addEventListener("click", () => {
+/** Also for people who print with the keyboard. */
+addEventListener("beforeprint", () => {
+  if (!edits) return;
   clearTimeout(waiting);
+  editor!.finish();
   draw();
+  printed = edits.blocks;
+});
+find("#print").addEventListener("click", () => {
+  editor!.finish();
   print();
 });
 // Each browser has its own words for this in its print window.

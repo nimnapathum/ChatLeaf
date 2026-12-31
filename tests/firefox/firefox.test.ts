@@ -94,6 +94,38 @@ test("previews in both styles, and the PDF has the same pages", async ({ firefox
   await firefox.shot("fx-popup");
 });
 
+test("changes the text in the preview", async ({ firefox }) => {
+  await firefox.open(chat);
+  await firefox.point("t1");
+  await firefox.press("Save");
+  await firefox.press("Preview PDF");
+  await firefox.tab("/preview.html");
+  await firefox.until(() => !!document.querySelector("#edit:not(:disabled)"));
+  await firefox.run(() => document.querySelector<HTMLElement>("#edit")!.click());
+  const end = (selector: string) => firefox.run((s) => {
+    const el = document.querySelector(s)!;
+    el.scrollIntoView({ block: "center" });
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const box = [...range.getClientRects()].at(-1)!;
+    return { x: box.right - 1, y: box.top + box.height / 2 };
+  }, selector);
+  const [ENTER, ESCAPE, BACKSPACE] = ["\uE007", "\uE00C", "\uE003"];
+  const item = await end(".flow li [data-piece]");
+  await firefox.click(item.x, item.y);
+  await firefox.type(`${BACKSPACE} or autumn.${ENTER}Water it${ESCAPE}`);
+  expect(await firefox.run(() => [...document.querySelectorAll(".flow li")].map((li) => li.textContent))).toEqual(["Plant in spring or autumn.", "Water it", "Mulch once a year."]);
+  const cell = await end(".flow td");
+  await firefox.click(cell.x, cell.y);
+  await firefox.type("s");
+  await firefox.shot("fx-edit");
+  await firefox.run(() => document.querySelector<HTMLElement>("#tools button:last-child")!.click());
+  await firefox.run(() => document.querySelector<HTMLElement>("#edit-done")!.click());
+  const found = await firefox.run(() => ({ rows: document.querySelectorAll(".flow tr").length, left: document.querySelectorAll("[contenteditable], .chosen").length, all: document.querySelector("#sheets")!.textContent }));
+  expect(found).toMatchObject({ rows: 2, left: 0 });
+  expect(found.all).not.toContain("Sedge");
+});
+
 test("opens with the keyboard", async ({ firefox }) => {
   await firefox.open(chat);
   await firefox.point("t1");

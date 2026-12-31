@@ -12,7 +12,7 @@ page  ->  adapter  ->  cleaner  ->  clean HTML  ->  Markdown writer  ->  file
 | `src/core/` | The cleaner, the writers and the format between them. It knows nothing about any website |
 | `src/page/` | Any other website: finding the main part, picking one, reading it, and its equations |
 | `src/panel/` | What people see and press on the page |
-| `src/preview/` | The PDF preview: styles, splitting into pages, contents, your own look |
+| `src/preview/` | The PDF preview: styles, splitting into pages, contents, editing, your own look |
 | `entrypoints/` | Where the browser starts the extension |
 | `tests/unit/` | Quick tests without a browser |
 | `tests/browser/` | The built extension in Chrome. Helpers are in `support/` |

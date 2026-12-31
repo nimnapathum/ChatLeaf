@@ -19,7 +19,7 @@ If you build ChatLeaf yourself from its source, it also runs on claude.ai and ge
 ## Where it goes
 
 - The file goes to your downloads, or the text and pictures to your clipboard, when you ask for it.
-- The PDF preview gets the messages straight from the open chat tab.
+- The PDF preview gets the messages straight from the open chat tab. What you change with **Edit the text** stays in that tab, and is gone when you close it.
 - Copies are held in memory only. They are gone when you close or reload the chat and close the preview. Copies made while choosing messages are dropped when you stop choosing, except that **Undo** can bring your ticks back for as long as its message shows.
 
 ## What is stored

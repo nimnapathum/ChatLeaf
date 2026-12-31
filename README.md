@@ -49,6 +49,15 @@ The card shows what will be saved. Switch **Include my question** off to save th
 
 The text in the file can be selected and searched. Long code and tables continue on the next page, and wide ones are made to fit.
 
+**Edit the text** in the preview changes the document before you save it:
+
+- Click any text to change it. Enter starts a new paragraph, list item or line in a table cell.
+- The two buttons beside the piece add text below it, or remove it. In a table they add and remove rows.
+- **Add text at the top** is for a note of your own, and **Remove the whole table** (or list, quote or question) takes out more at once.
+- **Undo** and **Redo** go through every step.
+
+Equations and pictures can be removed, not changed. Only the PDF changes: the chat, Markdown and copies stay as they are. The changes live in that tab, so save the PDF before you close it; the browser asks if you forget.
+
 **Your own look** in the preview changes the font, text size, margins and the colour of headings and links, and puts your name and logo above the title. It is remembered in this browser. A light colour is made darker, so the words stay easy to read. Your name and logo go into the PDF only.
 
 **Copy with formatting**, the last button in the card, is for Word, Google Docs and email: headings, tables, code and pictures come along. A plain text editor gets Markdown from the same copy. Equations are copied as LaTeX. When you choose several messages, the `...` menu has it too, beside **Copy as Markdown**.
