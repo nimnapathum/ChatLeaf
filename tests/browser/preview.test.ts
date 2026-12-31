@@ -79,6 +79,14 @@ for (const style of ["Chat", "Report"]) test(`splits a long answer without losin
   expect(errors).toEqual([]);
 });
 
+test("words in an equation are only words", async ({ open }) => {
+  const tab = await preview(await open(signedInChat.replaceAll("V=A\\cdot d<", "V=2\\ \\text{hours}<"), CHAT), "t2");
+  const word = tab.locator(".sheet .katex-html .text").first();
+  await expect(word).toHaveText("hours");
+  // The page has fields and buttons of its own, and their look must not reach into the document.
+  expect(await word.evaluate((el) => { const s = getComputedStyle(el); return [s.borderTopWidth, s.paddingLeft, s.minHeight, s.backgroundColor]; })).toEqual(["0px", "0px", "0px", "rgba(0, 0, 0, 0)"]);
+});
+
 test("Report turns short questions into headings, and is remembered", async ({ open }) => {
   const page = await open(signedInChat, CHAT);
   await start(page);

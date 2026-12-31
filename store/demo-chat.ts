@@ -11,11 +11,12 @@ const DRAWING = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="56
 <g fill="none" stroke="#3f7a4c" stroke-width="7" stroke-linecap="round"><path d="M640 392C640 320 622 290 612 262M640 392C642 310 646 280 652 244M640 392C644 330 666 300 682 276"/><path d="M780 392C780 320 760 280 752 250M780 392C782 300 786 270 790 232M780 392C786 320 806 290 822 262"/><path d="M905 384C905 320 894 296 886 270M905 384C908 310 914 290 924 262"/><path d="M1035 312V236M1035 280L1016 258M1035 270L1056 246M520 318V250M520 292L502 270M520 284L540 262"/></g>
 <g fill="#7a5fa8"><circle cx="652" cy="238" r="12"/><circle cx="790" cy="226" r="12"/><circle cx="752" cy="246" r="9"/></g><g fill="#d79a2b"><circle cx="1035" cy="230" r="13"/><circle cx="1058" cy="242" r="9"/><circle cx="520" cy="244" r="13"/><circle cx="500" cy="266" r="9"/></g></svg>`;
 
-const math = (tex: string, body: string) => `<span class="katex"><math display="block"><semantics><mrow>${body}</mrow><annotation encoding="application/x-tex">${tex}</annotation></semantics></math></span>`;
-const table = (head: string[], ...rows: string[][]) => `<table><tbody><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
-const code = (language: string, label: string, text: string) => `<div data-markdown-copy="code-block"><div data-markdown-copy="exclude" class="label"><span>${label}</span></div><div role="textbox" data-language="${language}">${text.split("\n").map((l) => `<div>${l || "<br>"}</div>`).join("")}</div></div>`;
+export const math = (tex: string, body: string) => `<span class="katex"><math display="block"><semantics><mrow>${body}</mrow><annotation encoding="application/x-tex">${tex}</annotation></semantics></math></span>`;
+export const table = (head: string[], ...rows: string[][]) => `<table><tbody><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+export const code = (language: string, label: string, text: string) => `<div data-markdown-copy="code-block"><div data-markdown-copy="exclude" class="label"><span>${label}</span></div><div role="textbox" data-language="${language}">${text.split("\n").map((l) => `<div>${l || "<br>"}</div>`).join("")}</div></div>`;
 
-const TURNS: [string, string][] = [
+export type Turns = [question: string, answer: string][];
+const TURNS: Turns = [
   ["Plan a rain garden for my small yard", `<p>Put it where water already runs after a storm, at least <strong>three metres from the house</strong>, and dig it wide and shallow.</p>
 <p><button class="drawing"><img alt="A rain garden beside a house" data-drawing></button></p>
 <h2>What to plant where</h2>${table(["Plant", "Best place", "Flowers"], ["Blue flag iris", "Deepest part, wet feet", "Early summer"], ["Purple coneflower", "Sloping sides", "Midsummer"], ["Yarrow", "Dry outer edge", "All summer"])}
@@ -33,16 +34,18 @@ const STYLE = `<style>
 .drawing{padding:0;border:0;background:none;display:block}.drawing img{display:block;width:600px;height:280px;border-radius:12px}math{font-size:19px;margin:6px 0 14px}[data-markdown-copy=code-block]{background:#f7f9f9;border-color:#e3e8e9}.label{color:#6b7880;font-size:13px;margin-bottom:6px}
 </style>`;
 
-export const demoChat = signedInChat.replace("</head>", `${STYLE}</head>`).replace("<script>", () => `<script>
+/** The invented chat with other words in it. `drawing` is an SVG picture for every `data-drawing`. */
+export const chatOf = (title: string, turns: Turns, drawing: string) => signedInChat.replaceAll("Rain garden plan", title).replace("</head>", `${STYLE}</head>`).replace("<script>", () => `<script>
   const list = document.querySelector("[data-chatgpt-conversation-selection-target] .flex.flex-col");
   const pattern = [...list.querySelectorAll(":scope > [data-virtualized-turn]")][1].cloneNode(true);
-  list.replaceChildren(...${JSON.stringify(TURNS).replaceAll("</", "<\\/")}.map(([question, answer], i) => {
+  list.replaceChildren(...${JSON.stringify(turns).replaceAll("</", "<\\/")}.map(([question, answer], i) => {
     const el = pattern.cloneNode(true);
     el.innerHTML = el.innerHTML.replaceAll("t2", "turn" + (i + 1));
     el.querySelector(".whitespace-pre-wrap").textContent = question;
     el.querySelector("[data-markdown-text-style]").innerHTML = answer;
     return el;
   }));
-  const drawing = URL.createObjectURL(new Blob([${JSON.stringify(DRAWING).replaceAll("</", "<\\/")}], { type: "image/svg+xml" }));
+  const drawing = URL.createObjectURL(new Blob([${JSON.stringify(drawing).replaceAll("</", "<\\/")}], { type: "image/svg+xml" }));
   document.querySelectorAll("[data-drawing]").forEach((img) => { img.src = drawing; });
 </script><script>`);
+export const demoChat = chatOf("Rain garden plan", TURNS, DRAWING);

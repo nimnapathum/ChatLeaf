@@ -1,12 +1,10 @@
 # ChatLeaf
 
+![ChatLeaf turns AI chats into documents: the Save card, and the finished pages of a PDF with a chart, a table and an equation](docs/images/hero.png)
+
 A browser extension that saves a ChatGPT, Claude or Gemini answer as a styled PDF or clean Markdown, with its pictures, equations, tables and code. It also saves the article on any other web page, or a part of it that you pick. Everything happens on your own computer.
 
 ChatLeaf works with ChatGPT, Claude and Gemini. It is not made by, endorsed by or connected to OpenAI, Anthropic or Google.
-
-![The Save card beside an answer](store/images/1-save.png)
-
-![The PDF preview, with its settings](store/images/2-preview.png)
 
 **Status:** early. It saves one answer, the messages you tick, or the whole open chat, as one document, in two PDF styles. It is not in the browser stores yet; see [what changed](CHANGELOG.md), [the plan](docs/scope-and-architecture.md) and the [clickable mockup](docs/mockup/index.html).
 
@@ -26,6 +24,8 @@ npm run build
 2. Press **Load unpacked** and choose the `dist/chrome-mv3` folder.
 3. Open a ChatGPT, Claude or Gemini chat, reload the page once, and point at an answer. Press **Save** beside it.
 
+![An answer in a chat with the Save button beside it, and the card that opens: Preview PDF, Save Markdown, copy, and Add to binder](docs/images/save.png)
+
 **In Firefox:** run `npm run build:firefox`, open `about:debugging#/runtime/this-firefox`, press **Load Temporary Add-on** and choose `dist/firefox-mv2/manifest.json`. Firefox removes it when you close the browser, so load it again next time.
 
 The card shows what will be saved. Switch **Include my question** off to save the answer alone. `Alt+Shift+S` (`Option+Shift+S` on a Mac) opens the same card for the answer on screen, and the ChatLeaf button in the toolbar lists every answer the page has loaded.
@@ -37,6 +37,8 @@ The card shows what will be saved. Switch **Include my question** off to save th
 **Any other page:** open an article, press ChatLeaf in the browser's toolbar, then **Save this page**. ChatLeaf finds the main part and leaves out menus, side columns and comments. If it chose wrongly, press **+** or **−** in the card for a larger or smaller part, or **Choose another part** and click it. The arrow keys work there too: Up is larger, Down is smaller, Left and Right go to the next part, Enter takes it.
 
 **One PDF from many places:** press **Add to binder** in the card, or in the `...` menu when you choose several messages. Do the same in other chats and on other pages. Then press **Open binder** in the message, or in the toolbar window.
+
+![The binder: a list of three parts from ChatGPT, Claude and a website, beside the PDF they become, with a contents page](docs/images/binder.png)
 
 - Drag the parts into order, or use the arrows. The cross takes a part out, and **Undo** brings it back while the tab is open.
 - The PDF gets a title, a contents page with page numbers, a line under each part that says where it comes from, and a list of sources at the end. Each can be turned off.
@@ -50,6 +52,8 @@ The card shows what will be saved. Switch **Include my question** off to save th
 ## What you get
 
 **Preview PDF** opens a tab with the exact pages that will be printed. Change the title, style, page size, date and link there, then press **Save as PDF**. In Firefox's print window the choice is called **Save to PDF**.
+
+![The same answer in both styles: Chat on the left, Report on the right](docs/images/styles.png)
 
 - **Chat** looks like the conversation, with your questions in bubbles.
 - **Report** reads like a written document: a book typeface, wide margins, and short questions as headings. A longer question becomes a marked passage. With three or more questions it starts with a contents page: every question with its page number, and a link to it. You can turn that off.
@@ -125,5 +129,6 @@ For other pages, ChatLeaf uses two permissions, `activeTab` and `scripting`. The
 | `npm run release` | Makes `dist/ChatLeaf-<version>.zip` for GitHub, with all websites, and the notes for the release |
 | `npm run zip && npm run store:check` | Makes the store package and checks it. Run `npm run build` again afterwards |
 | `npm run store:images` | Makes the store images from the built extension |
+| `npm run readme:images` | Makes the images on this page from the built extension |
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for how the code is arranged, [PRIVACY.md](PRIVACY.md) for how your data is handled, and [the release checklist](store/release-checklist.md). Licence: [MIT](LICENSE).

@@ -2,6 +2,10 @@
 
 What changed for people who use ChatLeaf. Newest first.
 
+## 0.15.1, 31 December 2026
+
+- Words inside an equation, such as "hours", no longer have a box around them in the PDF.
+
 ## 0.15.0, 31 December 2026
 
 - **Binder:** collect answers from different chats and parts of web pages with **Add to binder**, put them in order, and save them as one PDF with a contents page and a list of sources. It is kept in your browser until you empty it.

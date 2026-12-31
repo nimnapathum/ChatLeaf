@@ -96,7 +96,7 @@ aside { display: flex; flex-direction: column; min-height: 0; border-left: 1px s
 #look summary { min-height: 48px; padding: 13px 0; font-weight: 600; color: var(--deep); cursor: pointer; }
 #look[open] summary { margin-bottom: 8px; }
 #look .field { margin-bottom: 24px; }
-#look select, .text { width: 100%; min-height: 42px; padding: 8px 12px; border: 1px solid #7b8d96; border-radius: 8px; background: #fff; font: inherit; color: inherit; }
+#look select, #look-name { width: 100%; min-height: 42px; padding: 8px 12px; border: 1px solid #7b8d96; border-radius: 8px; background: #fff; font: inherit; color: inherit; }
 .three { grid-template-columns: 1fr 1fr 1fr; }
 .three label { min-height: 42px; }
 .colours { display: flex; justify-content: space-between; }
