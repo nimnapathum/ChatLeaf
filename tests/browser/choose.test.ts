@@ -1,7 +1,7 @@
 import { strFromU8, unzipSync } from "fflate";
 import type { Page } from "@playwright/test";
-import { expect, saveButton, saved, sharedChat, shot, signedInChat, test } from "./chrome";
-import { bar, CHAT, headings, longChat, start, tick } from "./long-chat";
+import { expect, saveButton, saved, sharedChat, shot, signedInChat, test } from "./support/chrome";
+import { bar, CHAT, headings, longChat, start, tick } from "./support/long-chat";
 
 const wheel = async (page: Page, by: number, until: () => Promise<boolean>) => {
   await page.mouse.move(700, 400);

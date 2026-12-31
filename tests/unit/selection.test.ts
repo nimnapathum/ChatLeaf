@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { Order } from "../src/core/order";
-import { Selection, type Look } from "../src/core/selection";
+import { Order } from "../../src/core/order";
+import { Selection, type Look } from "../../src/core/selection";
 
 /** A chat of numbered messages: odd ones are questions, even ones are answers. */
 const see = (from: number, to: number, loaded = (_n: number) => true): Look[] => Array.from({ length: to - from + 1 }, (_, i) => {

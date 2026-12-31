@@ -1,6 +1,6 @@
 import { strFromU8, unzipSync } from "fflate";
 import type { Page } from "@playwright/test";
-import { expect, saveButton as save, saved, shot, test } from "./chrome";
+import { expect, saveButton as save, saved, shot, test } from "./support/chrome";
 
 const point = async (page: Page, id: string) => {
   await page.locator(`#${id}`).scrollIntoViewIfNeeded();

@@ -1,4 +1,4 @@
-@import "../../src/styles/document.css";
+@import "../../src/preview/document.css";
 :root { color-scheme: light; --ink: #17252d; --quiet: #53656f; --desk: #d5dde1; --line: #ccd6da; --blue: #2795b8; --wash: #e6f5fa; --deep: #0b6480; --deeper: #084f66; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }

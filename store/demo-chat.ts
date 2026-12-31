@@ -1,4 +1,4 @@
-import { signedInChat } from "../tests/browser/chrome";
+import { signedInChat } from "../tests/browser/support/chrome";
 
 /** An invented chat for the store images. The sums are right: 80 m² of roof x 25 mm of rain = 2 m³. */
 const DRAWING = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="560" viewBox="0 0 1200 560">

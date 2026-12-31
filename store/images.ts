@@ -1,8 +1,8 @@
 import { resolve } from "node:path";
 import type { Page } from "@playwright/test";
 import { strFromU8, unzipSync } from "fflate";
-import { expect, saveButton, saved, test } from "../tests/browser/chrome";
-import { bar, CHAT } from "../tests/browser/long-chat";
+import { expect, saveButton, saved, test } from "../tests/browser/support/chrome";
+import { bar, CHAT } from "../tests/browser/support/long-chat";
 import { demoChat } from "./demo-chat";
 
 const out = (name: string) => resolve("store/images", name);

@@ -1,7 +1,7 @@
 import { writeFileSync } from "node:fs";
 import type { Page } from "@playwright/test";
-import { expect, saveButton, signedInChat, test } from "./chrome";
-import { bar, start } from "./long-chat";
+import { expect, saveButton, signedInChat, test } from "./support/chrome";
+import { bar, start } from "./support/long-chat";
 
 const CHAT = "/c/00000000-0000-0000-0000-000000000000";
 const words = (n: number, seed: number) => Array.from({ length: n }, (_, i) => ["water", "soil", "root", "stone", "rain", "slope", "bed", "mulch", "sedge", "drain", "path", "clay"][(i * 7 + seed * 5 + ((i * i) % 11)) % 12]).join(" ");

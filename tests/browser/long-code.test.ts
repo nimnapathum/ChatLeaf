@@ -1,8 +1,8 @@
 import { strFromU8, unzipSync } from "fflate";
 import type { Page } from "@playwright/test";
-import { expect, saveButton, saved, shot, signedInChat, test } from "./chrome";
-import { CODE, editorScript, withCode } from "./code-editor";
-import { bar, CHAT, headings, longChat, start } from "./long-chat";
+import { expect, saveButton, saved, shot, signedInChat, test } from "./support/chrome";
+import { CODE, editorScript, withCode } from "./support/code-editor";
+import { bar, CHAT, headings, longChat, start } from "./support/long-chat";
 
 const codeIn = (markdown: string) => /```javascript\n([\s\S]*?)\n```/.exec(markdown)?.[1];
 const answer = (page: Page) => page.locator('[data-turn-key="t2"] [data-markdown-text-style]').last();

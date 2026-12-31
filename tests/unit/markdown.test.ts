@@ -1,12 +1,12 @@
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
-import { chatgpt } from "../src/adapters/chatgpt";
-import { describePage } from "../src/core/describe-page";
-import type { ExportDoc } from "../src/core/export-doc";
-import { toMarkdown } from "../src/core/markdown";
-import { cleanSvg, fileName, pictureName } from "../src/core/pictures";
+import { chatgpt } from "../../src/adapters/chatgpt";
+import { describePage } from "../../src/core/describe-page";
+import type { ExportDoc } from "../../src/core/export-doc";
+import { toMarkdown } from "../../src/core/markdown";
+import { cleanSvg, fileName, pictureName } from "../../src/core/pictures";
 import { unzipSync, strFromU8 } from "fflate";
-import { markdownFile } from "../src/core/save";
+import { markdownFile } from "../../src/core/save";
 
 const page = readFileSync("tests/fixtures/chat.html", "utf8");
 const load = (html: string) => {

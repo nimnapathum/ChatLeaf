@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LINES_MISSING, LongCode, type Piece } from "../src/core/long-code";
+import { LINES_MISSING, LongCode, type Piece } from "../../src/core/long-code";
 
 /** Code that repeats itself as much as real code can: 40 equal functions, and long runs of equal lines. */
 const lines = [

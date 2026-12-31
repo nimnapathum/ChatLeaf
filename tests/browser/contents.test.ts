@@ -1,7 +1,7 @@
 import { writeFileSync } from "node:fs";
 import type { Page } from "@playwright/test";
-import { expect, saveButton, signedInChat, test } from "./chrome";
-import { bar, CHAT, longChat, start } from "./long-chat";
+import { expect, saveButton, signedInChat, test } from "./support/chrome";
+import { bar, CHAT, longChat, start } from "./support/long-chat";
 
 test.describe.configure({ timeout: 45_000 });
 

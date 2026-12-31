@@ -1,6 +1,6 @@
 import { strFromU8, unzipSync } from "fflate";
 import type { Page } from "@playwright/test";
-import { expect, saveButton, saved, shot, signedInChat, test } from "./chrome";
+import { expect, saveButton, saved, shot, signedInChat, test } from "./support/chrome";
 
 const CHAT = "/c/00000000-0000-0000-0000-000000000000";
 const answer = (page: Page, turn: string) => page.locator(`[data-turn-key="${turn}"] [data-markdown-text-style]`).last();

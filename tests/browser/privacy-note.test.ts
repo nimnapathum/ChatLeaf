@@ -1,5 +1,5 @@
-import { expect, saveButton, shot, signedInChat, test } from "./chrome";
-import { CHAT } from "./long-chat";
+import { expect, saveButton, shot, signedInChat, test } from "./support/chrome";
+import { CHAT } from "./support/long-chat";
 
 test("says how the chat is handled, before anything is saved", async ({ open, popup }) => {
   const page = await open(signedInChat, CHAT);

@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
-import { expect, saveButton, shot, signedInChat, test } from "./chrome";
-import { bar, CHAT, longChat, start, tick } from "./long-chat";
+import { expect, saveButton, shot, signedInChat, test } from "./support/chrome";
+import { bar, CHAT, longChat, start, tick } from "./support/long-chat";
 
 /** The situations a newcomer meets, and everything done with the keyboard alone. */
 const withBox = (html: string) => html.replace("</body>", '<textarea aria-label="Message" style="position:fixed;right:0;top:60px"></textarea></body>');

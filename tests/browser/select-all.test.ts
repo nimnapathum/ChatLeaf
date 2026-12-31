@@ -1,7 +1,7 @@
 import { strFromU8, unzipSync } from "fflate";
 import type { Page } from "@playwright/test";
-import { expect, saved, shot, signedInChat, test } from "./chrome";
-import { bar, CHAT, headings, jumpyChat, longChat, start, TURNS } from "./long-chat";
+import { expect, saved, shot, signedInChat, test } from "./support/chrome";
+import { bar, CHAT, headings, jumpyChat, longChat, start, TURNS } from "./support/long-chat";
 
 const button = (page: Page, name: string) => bar(page).getByRole("button", { name, exact: true });
 const everything = Array.from({ length: TURNS }, (_, i) => [`q${i + 1}`, `a${i + 1}`]).flat();
