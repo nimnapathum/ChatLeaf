@@ -12,7 +12,7 @@ Written 31 December 2026. "ChatLeaf" is a working name; nobody has checked it fo
 
 | Area | What it does |
 |---|---|
-| Browsers | Chrome and Edge on a computer |
+| Browsers | Chrome, Edge and Firefox on a computer: Windows, Mac and Linux |
 | Site | `chatgpt.com` normal chats and shared chat pages |
 | Choosing | Save one answer directly, tick several messages, or press **Select all** for the whole chat |
 | What is exported | Headings, bold and italic, lists, links, quotes, tables, code with its language, equations, source links, **pictures you uploaded and pictures ChatGPT made** |
@@ -24,11 +24,11 @@ Written 31 December 2026. "ChatLeaf" is a working name; nobody has checked it fo
 
 ### Later, in this order
 
-1. **Any website:** pick the main article or one part of a page (section 4 explains how the design allows this)
+1. **Any website:** pick the main article or one part of a page. **Built in 0.13.0,** still outside the store package
 2. Export only the text you highlighted
-3. Special support for other sites, such as Claude and Gemini
-4. Firefox
-5. Word and HTML files, custom styles
+3. Special support for other sites: Claude and Gemini first. **Built in 0.11.0 and 0.12.0,** still outside the store package
+4. Safari, which needs a paid Apple developer account to publish
+5. Word and HTML files. **Copy with formatting** and **Your own look** (font, size, margins, colour, name, logo) were **built in 0.13.0**
 
 ### Not planned
 
@@ -89,8 +89,8 @@ Try it in the [clickable mockup](mockup/index.html): open the file in a browser.
    3 messages ticked   |   Select all   Preview PDF   Save Markdown   ...   x
    ```
 
-   The `...` menu holds **Copy as Markdown**, **Untick all** and **Tick the question with each answer**, which is on at first. Ticking an answer then ticks your question too, where you can see it and untick it. What is ticked is exactly what you get. The bar sits just above the message box.
-3. **PDF preview**, in its own tab. The document fills the page exactly as it will print. A side panel holds style, page size, title, and whether to show the date and link. Each change shows at once. The main button is **Save as PDF**, which opens the browser's print window.
+   The `...` menu holds **Copy with formatting**, **Copy as Markdown**, **Untick all** and **Tick the question with each answer**, which is on at first. Ticking an answer then ticks your question too, where you can see it and untick it. What is ticked is exactly what you get. The bar sits just above the message box.
+3. **PDF preview**, in its own tab. The document fills the page exactly as it will print. A side panel holds style, page size, title, whether to show the date and link, and, folded away, **Your own look**. Each change shows at once. The main button is **Save as PDF**, which opens the browser's print window.
 
 Style and page choices belong in the preview, because that is where you can see their effect. This keeps the chat page simple.
 
@@ -189,8 +189,8 @@ interface SiteAdapter {
 ```
 
 - **A site with its own adapter** gets the best result, as with ChatGPT.
-- **Any other page** will use one general adapter. It finds the main article with Mozilla's Readability library, or lets you point at a part of the page.
-- The general adapter will use the `activeTab` and `scripting` permissions: access to one page, only when you press the button, with no install warning. They are not requested in version 1, because the [store's rules](https://developer.chrome.com/docs/webstore/program-policies/permissions) forbid asking for permissions a feature does not need yet.
+- **Any other page** does not use an adapter, because it has no messages. `src/page/` finds the smallest part that holds most of the words, or lets you point at one, and hands it to the same cleaner and writers. Mozilla's Readability library was planned for this. It works on a copy of the page, and we need the page itself, to see what is hidden, what is bold and how large a picture is.
+- This uses the `activeTab` and `scripting` permissions (in Firefox only `activeTab`): access to one page, only when you press the button, with no install warning. The store package does not request them, because the [store's rules](https://developer.chrome.com/docs/webstore/program-policies/permissions) forbid asking for permissions a feature does not need yet.
 
 Build only the ChatGPT adapter now. The interface may change when the second one is written.
 
@@ -229,13 +229,12 @@ Build only the ChatGPT adapter now. The interface may change when the second one
 
 | Need | Choice | Licence |
 |---|---|---|
-| Extension framework | WXT with TypeScript. Firefox is easier later | MIT |
+| Extension framework | WXT with TypeScript. It also makes the Firefox version | MIT |
 | Panel and preview | Plain TypeScript and CSS. Too small to need React | |
 | HTML to Markdown | Turndown, with our own table rule. The cleaned input is simple enough that no plugin is needed | MIT |
 | Equations | KaTeX, packed inside the extension | MIT |
 | Code colours | highlight.js, common languages only | BSD-3-Clause |
 | Zip files | fflate | MIT |
-| Main article, later | `@mozilla/readability` | Apache-2.0 |
 | Tests | Vitest and Playwright | MIT, Apache-2.0 |
 
 ### Permissions
@@ -253,15 +252,17 @@ Build only the ChatGPT adapter now. The interface may change when the second one
 
 ```
 ChatLeaf/
-  entrypoints/     content.ts, background.ts, preview/
+  entrypoints/     one file per website, page.ts (any other page), background.ts, popup/, preview/
   src/
-    adapters/      types.ts, chatgpt.ts      <- the only file with ChatGPT selectors
-    core/          selection.ts, scroll-through.ts, load-code.ts, long-code.ts, cleaner.ts, markdown.ts, export-doc.ts
-    panel/
-    styles/        document.css (both styles)
-  tests/           fixtures/, unit tests, browser tests
-  docs/
-  LICENSE  README.md  CONTRIBUTING.md  PRIVACY.md
+    adapters/      what we know about each chat website; the only files with their selectors
+    core/          cleaner, Markdown, formatted copy, pictures, scrolling, long code
+    page/          any other website: find a part, pick one, read it
+    panel/         the button, card, ticks and bar on the page
+    preview/       styles, page splitting, contents, your own look
+  tests/           unit/, browser/, firefox/, linux/, fixtures/
+  store/           texts, images and checks for the Chrome Web Store
+  docs/            this plan and the mockup
+  LICENSE  README.md  CHANGELOG.md  CONTRIBUTING.md  PRIVACY.md
 ```
 
 `core` uses nothing from `adapters` or `panel`, so it can be tested without a browser extension.
@@ -289,7 +290,7 @@ Each milestone ends with something you can check.
 | 5 | **Report** style, all messages in section 3, keyboard use (**built 31 December 2026**; still to do: watch someone new use it) | Someone who has never seen it saves a PDF without help |
 | 5b | Contents page for **Report** | Every page number is right, on screen and in the PDF. **Built 31 December 2026**, and checked with 60 questions in A4 and Letter |
 | 6 | README, licence, contributing guide, privacy policy, icon | Public on GitHub and submitted to the Chrome Web Store. **Prepared 31 December 2026** in `store/`: texts, privacy answers, images, package check and a release checklist. Nothing is online yet |
-| 7 | General adapter for any website, as version 2 | An article and a documentation page both export well |
+| 7 | Any website | An article and a documentation page both export well. **Built 31 December 2026**, and tried on eight real public pages in Chrome |
 
 You have a tool you can use yourself after milestone 2. Milestone 4 is the hardest. If it proves unreliable, version 1 can ship with ticking only.
 

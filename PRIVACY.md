@@ -14,15 +14,17 @@ ChatLeaf runs only on chatgpt.com. There it reads the chat that is open:
 
 It does not read your password, your account details, other chats or other websites.
 
+If you build ChatLeaf yourself from its source, it also runs on claude.ai and gemini.google.com, where it does the same as on chatgpt.com. That version can save any other page too, but only after you press its toolbar button and then **Save this page** or **Choose a part of it**. Until then it does not run there and reads nothing. The browser takes this access back when you leave the page.
+
 ## Where it goes
 
-- The file goes to your downloads, or the text to your clipboard, when you ask for it.
+- The file goes to your downloads, or the text and pictures to your clipboard, when you ask for it.
 - The PDF preview gets the messages straight from the open chat tab.
 - Copies are held in memory only. They are gone when you close or reload the chat and close the preview. Copies made while choosing messages are dropped when you stop choosing, except that **Undo** can bring your ticks back for as long as its message shows.
 
 ## What is stored
 
-Only your last choices in the preview: style, page size, and whether to show the date, the link and the contents. They stay in your browser and are removed when you remove ChatLeaf.
+Only your last choices in the preview: style, page size, and whether to show the date, the link and the contents, and your own look: font, text size, margins, colour, and the name and logo if you add them. They stay in your browser and are removed when you remove ChatLeaf.
 
 ## What leaves your computer
 

@@ -19,7 +19,10 @@ The automatic tests use invented chats only. Do these in your own signed-in Chat
 - [ ] Report style: click an entry in the contents, in the preview and in the saved PDF.
 - [ ] A public shared chat, while signed out.
 - [ ] Dark mode, a narrow window, and the keyboard only.
-- [ ] Microsoft Edge, and a Windows computer if you can borrow one.
+- [ ] Claude and Gemini, before the store package includes them: code, equations, pictures you uploaded and made, and Select all in a long chat. Then change `wxt.config.ts`, the store texts and `PRIVACY.md`.
+- [ ] Saving any website, before the store package includes it: explain `activeTab` and `scripting` in `privacy-answers.md`, and allow them in `check-package.mjs`.
+- [ ] Paste a formatted copy into Word, Google Docs and an email.
+- [ ] Microsoft Edge, and a Windows computer if you can borrow one. Chromium and Firefox on Linux are tested by `npm run test:linux`.
 - [ ] Someone who has never seen ChatLeaf saves a PDF without help.
 
 ## 3. Make the project public
