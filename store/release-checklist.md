@@ -82,6 +82,22 @@ The store says that most reviews take a few days, and some a few weeks.
 - [ ] Publish. Change the status line in `README.md`, and add the store link.
 - [ ] In the first weeks, open a chat every few days. When ChatGPT changes its page, start with `CONTRIBUTING.md`.
 
+## A release on GitHub
+
+This is apart from the store, and works before it. The file on GitHub has all websites; the store package has only ChatGPT.
+
+1. Raise the version, for example with `npm version 0.16.0 --no-git-tag-version`. Add a part for it to `CHANGELOG.md`: that becomes the text of the release.
+2. Run every test, because GitHub runs only the quick ones. Then commit and push `main`.
+3. Push a tag with the same number:
+
+```bash
+git tag v0.16.0 && git push origin v0.16.0
+```
+
+4. After a few minutes, open the **Releases** page on GitHub. Read the draft, try its zip, and press **Publish release**. Nobody else sees it before that.
+
+If no draft appears, the **Actions** page says why. A version below 1.0.0 is marked as a pre-release.
+
 ## For each update
 
 Raise the version, repeat steps 2 and 4, then upload the new package. If ChatLeaf starts to read, keep or send anything new, change `PRIVACY.md`, `privacy-answers.md` and the note in the extension first.

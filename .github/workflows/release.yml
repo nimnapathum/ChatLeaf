@@ -1,0 +1,42 @@
+# Builds the extension and drafts a release when a version tag, such as v0.15.0, is pushed.
+# Nobody sees the draft until someone checks it on GitHub and presses "Publish release".
+name: Draft a release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions: {}
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write # to make the draft
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: npm run release
+      - name: Make the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "There is a release for $TAG already, so nothing was changed." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          early=""
+          case "$TAG" in v0.*) early="--prerelease" ;; esac
+          gh release create "$TAG" "dist/ChatLeaf-${TAG#v}.zip" --draft --verify-tag $early --title "ChatLeaf ${TAG#v}" --notes-file dist/release-notes.md
+          echo "The draft is ready. Check it on the Releases page and publish it." >> "$GITHUB_STEP_SUMMARY"

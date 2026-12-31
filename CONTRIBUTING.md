@@ -17,6 +17,7 @@ page  ->  adapter  ->  cleaner  ->  clean HTML  ->  Markdown writer  ->  file
 | `tests/unit/` | Quick tests without a browser |
 | `tests/browser/` | The built extension in Chrome. Helpers are in `support/` |
 | `tests/firefox/`, `tests/linux/` | The same in real Firefox, and both on Linux |
+| `.github/` | Drafts a release when a version tag is pushed |
 | `tests/fixtures/` | Invented pages, built like the real ones |
 | `store/` | Texts, images and checks for the Chrome Web Store |
 | `docs/` | The plan, the decisions behind it, and the first mockup |

@@ -282,7 +282,7 @@ ChatLeaf/
 - **CONTRIBUTING.md** explains the two most likely contributions: fixing the ChatGPT adapter and adding a website.
 - **Test pages must be chats you wrote for testing.** No private chats, and no other people's shared chats, in the repository.
 - **Issue forms** warn people not to paste private chats.
-- Every change runs the tests on GitHub. Each release attaches the built extension, so people can install it without the store.
+- A version tag makes GitHub build the extension and draft a release with it, so people can install it without the store. Running the tests on GitHub for every change is still to do.
 
 ## 6. Build order
 

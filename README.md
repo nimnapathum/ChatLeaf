@@ -122,6 +122,7 @@ For other pages, ChatLeaf uses two permissions, `activeTab` and `scripting`. The
 | `npm run build:firefox && npm run test:firefox` | Runs it in real Firefox. Needs `openssl` and `pdfinfo`; set `FIREFOX` to the program if it is not in the usual Mac place |
 | `docker build -f tests/linux/Dockerfile -t chatleaf-test .` | Makes the Linux test setup once, about 2 GB |
 | `npm run test:linux` | Runs both builds in Firefox and Chromium on Linux, without a network |
+| `npm run release` | Makes `dist/ChatLeaf-<version>.zip` for GitHub, with all websites, and the notes for the release |
 | `npm run zip && npm run store:check` | Makes the store package and checks it. Run `npm run build` again afterwards |
 | `npm run store:images` | Makes the store images from the built extension |
 
