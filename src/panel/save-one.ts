@@ -1,18 +1,18 @@
 import type { SectionRef, SiteAdapter } from "../adapters/types";
-import type { ExportDoc } from "../core/export-doc";
-import { toMarkdown } from "../core/markdown";
-import { describePage } from "../core/describe-page";
+import type { ExportDoc, PictureRef } from "../core/export-doc";
+import { describePage, telling } from "../core/describe-page";
 import { loadCode } from "../core/load-code";
 import type { Codes } from "../core/long-code";
 import { bookmark } from "../core/scrolling";
-import { collectPictures, fileName } from "../core/pictures";
+import { collectPictures } from "../core/pictures";
+import { richText } from "../core/rich-text";
 import { download, markdownFile } from "../core/save";
 import { Chooser } from "./choose";
 import { Panel, type Box, type Draft } from "./panel";
-import { boxOf, join, plural } from "./shared";
+import { boxOf, copyAndTell, describe, losses, plural, reportSaved } from "./shared";
 
 export type AnswerSummary = { index: number; question: string; start: string };
-export type Status = { state: "ready" | "nothing" | "unreadable" | "elsewhere"; title: string; answers: AnswerSummary[]; details: string };
+export type Status = { site: string; state: "ready" | "nothing" | "unreadable" | "elsewhere" | "page"; title: string; answers: AnswerSummary[]; details: string };
 
 /** Shows Save beside the answer you point at, and saves that answer with your question. */
 export function startSaveOne(site: SiteAdapter, openPreview: (doc: ExportDoc) => Promise<void>): { status: () => Status; openAnswer: (index: number) => void; choose: () => void } {
@@ -141,13 +141,14 @@ export function startSaveOne(site: SiteAdapter, openPreview: (doc: ExportDoc) =>
       return (body.textContent ?? "").replace(/\s+/g, " ").trim().slice(0, 140);
     };
     return {
+      site: site.name,
       state,
       title: state === "ready" ? site.title() : "",
       answers: finished.map((ref, index) => {
         const question = questionOf(ref, sections);
         return { index, question: question?.loaded ? start(question) : "", start: start(ref) };
       }),
-      details: describePage(sections.slice(-2).map((s) => s.element)),
+      details: describePage(telling([...new Set(sections.map((s) => s.element))])),
     };
   }
 
@@ -252,28 +253,10 @@ export function startSaveOne(site: SiteAdapter, openPreview: (doc: ExportDoc) =>
     }
   }
 
-  function draftOf(doc: ExportDoc, question: SectionRef | undefined, pictures: { id: string; src: string }[]): Draft {
-    const page = document.implementation.createHTMLDocument("").body;
-    const title = page.appendChild(page.ownerDocument.createElement("h1"));
-    title.textContent = doc.title;
-    for (const section of doc.sections) {
-      const who = page.appendChild(page.ownerDocument.createElement("p"));
-      who.className = "who";
-      who.textContent = section.label ?? "";
-      page.insertAdjacentHTML("beforeend", section.html);
-    }
-    const words = (page.textContent ?? "").split(/\s+/).filter(Boolean).length;
-    for (const img of page.querySelectorAll("img")) {
-      const src = pictures.find((p) => p.id === img.getAttribute("data-asset"))?.src;
-      if (src) img.src = src;
-    }
-    const count = (selector: string) => page.querySelectorAll(selector).length;
-    const contents = [plural(words, "word"), ...([["picture", pictures.length], ["table", count("table")], ["code block", count("pre")], ["equation", count("[data-tex]")]] as const)
-      .filter(([, n]) => n).map(([word, n]) => plural(n, word))];
+  function draftOf(doc: ExportDoc, question: SectionRef | undefined, pictures: PictureRef[]): Draft {
+    const { count, ...draft } = describe(doc, pictures);
     return {
-      name: fileName(doc.title) || "chat",
-      about: `${join(contents)}.`,
-      html: page.innerHTML,
+      ...draft,
       question: question && { included: withQuestion, missing: !question.loaded },
       warning: question && !question.loaded ? "Your question is not loaded on the page. Scroll up to it to include it." : undefined,
       hint: count("[data-incomplete]") ? "This answer has long code. ChatLeaf scrolls through it when you save, then comes back. Esc stops it." : undefined,
@@ -323,16 +306,10 @@ export function startSaveOne(site: SiteAdapter, openPreview: (doc: ExportDoc) =>
     try {
       const doc = await collect(answer, accept, (yes) => save(answer, yes), "Save");
       if (!doc) return;
-      const { assets, linked } = doc;
       const file = markdownFile(doc);
       download(file);
       panel.closeCard(true);
-      const online = Object.keys(linked).length;
-      panel.note(`Saved ${file.name}`, [
-        assets.length ? `It holds the text and ${plural(assets.length, "picture")}.` : "",
-        "Find it in your downloads.",
-        online ? `${plural(online, "picture")} could not be copied, so the file links to ${online === 1 ? "it" : "them"} online.` : "",
-      ].filter(Boolean).join(" "));
+      reportSaved(panel, file.name, doc);
     } catch (error) {
       console.error("ChatLeaf:", error);
       cannotRead();
@@ -344,30 +321,21 @@ export function startSaveOne(site: SiteAdapter, openPreview: (doc: ExportDoc) =>
       const { doc, pictures, empty } = read(answer);
       if (empty) return cannotRead();
       const last = doc.sections.length - 1;
+      // Pictures first: scrolling through code can take them off the page.
+      const { assets, linked } = await collectPictures(pictures);
       if (doc.sections[last]!.html.includes('data-incomplete=""')) {
         if (!(await fill(answer))) return;
         const now = site.listSections().find((s) => s.id === answer.id);
         if (now) doc.sections[last] = readAnswer(now).section;
       }
-      await write(toMarkdown(doc, () => undefined), [
-        doc.sections[last]!.html.includes('data-incomplete=""') ? "Some lines of code did not load. The text marks where." : "",
-        pictures.length ? `${plural(pictures.length, "picture")} left out. Save Markdown keeps pictures.` : "",
-      ].filter(Boolean).join(" "));
+      const copy = await richText({ ...doc, assets, linked });
+      panel.closeCard(true);
+      await copyAndTell(panel, copy, "Copied with formatting", [
+        doc.sections[last]!.html.includes('data-incomplete=""') ? "Some lines of code did not load. The text marks where." : "", ...losses(copy),
+      ]);
     } catch (error) {
       console.error("ChatLeaf:", error);
       cannotRead();
-    }
-  }
-
-  /** The browser allows copying only soon after a click, and loading code can take longer than that. */
-  async function write(text: string, detail: string): Promise<void> {
-    try {
-      await navigator.clipboard.writeText(text);
-      panel.closeCard(true);
-      panel.note("Copied as Markdown", detail);
-    } catch {
-      panel.closeCard();
-      panel.problem("The text is ready to copy", "The browser needs one more click before it allows that.", [{ label: "Copy now", run: () => void write(text, detail) }, { label: "Cancel", run() {} }]);
     }
   }
 

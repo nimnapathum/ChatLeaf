@@ -1,5 +1,6 @@
 import { clean, type Rule, type Tools } from "../core/cleaner";
 import { LINES_MISSING, LongCode, type Codes, type Measure, type Piece } from "../core/long-code";
+import { inPageOrder, outermost, picturesInButton, plainText } from "./shared";
 import type { SectionRef, SiteAdapter } from "./types";
 
 /**
@@ -65,7 +66,7 @@ const part = (el: Element) => el.getAttribute("data-d-component");
 const ruleFor = (ref: SectionRef, codes: Codes): Rule => (el, tools) => {
   const { doc, children } = tools;
   if (el.matches(PAGE.reasoning) || isCodeLabel(el)) return [];
-  if (el.matches(PAGE.promptText) || el.matches(TURN_PAGE.prompt) || el.matches(SHELL.promptText)) return promptText(el, doc);
+  if (el.matches(PAGE.promptText) || el.matches(TURN_PAGE.prompt) || el.matches(SHELL.promptText)) return plainText(el.textContent ?? "", doc);
 
   switch (el.getAttribute("data-markdown-copy")) {
     case "exclude":
@@ -80,10 +81,7 @@ const ruleFor = (ref: SectionRef, codes: Codes): Rule => (el, tools) => {
       return codeEditor(el, doc, codeOf(ref, el, codes));
   }
   if (el.matches("[data-image-preview-tile], [data-testid='generated-image-preview']")) return pictureTile(el, tools);
-  if (el.tagName === "BUTTON" && !part(el)) {
-    // A picture that opens larger when pressed. Small images in buttons are icons.
-    return [...el.querySelectorAll("img")].filter((img) => img.getBoundingClientRect().width >= 64).flatMap((img) => children({ childNodes: [img] } as unknown as Node));
-  }
+  if (el.tagName === "BUTTON" && !part(el)) return picturesInButton(el, tools);
 
   if (el.tagName === "A") {
     const href = el.getAttribute("href");
@@ -237,18 +235,6 @@ function styledText(el: Element, doc: Document, inside: Node[]): Node[] {
   return inside;
 }
 
-/** Prompts are plain text, where line breaks matter. */
-function promptText(el: Element, doc: Document): Node[] {
-  return (el.textContent ?? "").trim().split(/\n\s*\n/).filter(Boolean).map((block) => {
-    const p = doc.createElement("p");
-    block.split("\n").forEach((line, i) => {
-      if (i) p.append(doc.createElement("br"));
-      p.append(line);
-    });
-    return p;
-  });
-}
-
 const page = () => [PAGE, TURN_PAGE].find((p) => document.querySelector(p.message)) ?? OLD_PAGE;
 
 function roots(message: Element, kind: SectionRef["kind"]): Element[] {
@@ -258,8 +244,6 @@ function roots(message: Element, kind: SectionRef["kind"]): Element[] {
   const found = [...message.querySelectorAll(selectors.join(","))];
   return outermost(found);
 }
-
-const outermost = (found: Element[]) => found.filter((el) => !found.some((other) => other !== el && other.contains(el)));
 
 /** The app can hold a second, unseen copy of the thread. Each turn counts once. */
 function shellTurns(): Element[] {
@@ -278,7 +262,7 @@ function shellSections(): SectionRef[] {
   const blank = (element: Element): SectionRef => ({ id: "", kind: "content", element, parts: [], loaded: false, writing: false });
   // The app can leave an empty place where a turn belongs.
   const empty = [...document.querySelectorAll("[data-virtualized-turn]")].filter((el) => !el.querySelector(SHELL.turn) && !el.closest('[hidden], [aria-hidden="true"]') && el.getBoundingClientRect().height > 0);
-  const places = [...turns, ...empty].sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+  const places = inPageOrder([...turns, ...empty]);
   return places.flatMap((turn) => {
     if (empty.includes(turn)) return [blank(turn)];
     const key = turn.getAttribute("data-turn-key")!;
@@ -291,7 +275,7 @@ function shellSections(): SectionRef[] {
       .filter((el) => visible(el) && !prompts.some((p) => p.contains(el) || el.contains(p)) && (el.textContent?.trim() || el.querySelector("img, [data-image-preview-tile]")));
 
     // A turn can hold more than one question, so follow the order on the page.
-    const inOrder = [...prompts, ...answers].sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+    const inOrder = inPageOrder([...prompts, ...answers]);
     const out: SectionRef[] = [];
     for (const el of inOrder) {
       const last = out.at(-1);

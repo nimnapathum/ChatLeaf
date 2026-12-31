@@ -73,7 +73,11 @@ button:hover { background: var(--wash); }
 .actions [aria-disabled="true"] { opacity: .65; cursor: progress; }
 
 .private { padding-top: 12px; border-top: 1px solid var(--line); color: var(--quiet); font-size: 12.5px; line-height: 17px; }
-.choose { justify-content: flex-start; margin: -4px -10px -8px; padding: 0 10px; color: var(--deep); }
+.part { display: flex; align-items: center; gap: 4px; margin: -4px -10px -8px; }
+.choose { flex: 1; justify-content: flex-start; padding: 0 10px; color: var(--deep); }
+.part .icon { width: 40px; min-height: 40px; color: var(--deep); }
+.part [aria-disabled="true"] { opacity: .4; cursor: not-allowed; }
+.page .open { visibility: hidden; }
 
 /* Choosing several */
 .stage.chosen .marks { --c: 13px; background-color: rgb(39 149 184 / .07); }
@@ -108,6 +112,13 @@ button:hover { background: var(--wash); }
 .menu { position: absolute; right: -48px; bottom: 50px; width: 296px; padding: 6px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); box-shadow: var(--lift); }
 .menu button { justify-content: flex-start; width: 100%; padding: 0 12px; font-weight: 500; }
 .menu .switch { margin-top: 6px; padding: 8px 12px 4px; border-top: 1px solid var(--line); }
+
+/* Choosing a part of any page */
+.glass { position: fixed; inset: 0; z-index: 2147482998; cursor: crosshair; }
+.size { flex: none; min-width: 6em; text-align: right; color: var(--quiet); font-variant-numeric: tabular-nums; }
+.page .bar { max-width: calc(100vw - 24px); }
+.page .bar:focus { outline: none; }
+.picking .marks { transition: left .08s, top .08s, width .08s, height .08s; }
 
 /* Messages, above the page's message box */
 .message { position: fixed; z-index: 2147483002; translate: -50% 0; display: flex; align-items: flex-start; gap: 12px; width: max-content; max-width: min(460px, calc(100vw - 32px)); padding: 12px 18px 12px 14px; border-radius: 10px; background: var(--ink); color: var(--paper); box-shadow: var(--lift); animation: appear .14s ease-out; }

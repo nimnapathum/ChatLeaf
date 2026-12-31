@@ -2,7 +2,7 @@
 export type Section = {
   id: string;
   kind: "prompt" | "answer" | "content";
-  /** "You" or "ChatGPT" for a chat; empty for an article. */
+  /** "You" or the name of the assistant for a chat; empty for an article. */
   label?: string;
   /** Clean HTML. Equations are <span data-tex data-display>, pictures are <img data-asset>. */
   html: string;

@@ -1,6 +1,7 @@
 import "katex/dist/katex.min.css";
 import type { PreviewDoc } from "../../src/core/handover";
 import { contents, numberContents, questionsIn } from "../../src/preview/contents";
+import { applyLook, letterhead, readLook, smallLogo, USUAL, type Look } from "../../src/preview/look";
 import { fillPages } from "../../src/preview/paginate";
 import { markMissing, render, restyle, type Style } from "../../src/preview/render";
 
@@ -22,15 +23,25 @@ let doc: PreviewDoc;
 let blocks: HTMLElement[] = [];
 /** What someone chose for the contents. Until then, the number of questions decides. */
 let wantsContents: boolean | undefined;
+let look: Look = USUAL;
 
+const isPage = () => doc.sections.every((s) => s.kind === "content");
 const ask = <T>(message: object): Promise<T | undefined> => browser.tabs.sendMessage(tabId, message).catch(() => undefined);
 
 async function start() {
   const reply = await ask<PreviewDoc>({ type: "document", key });
-  if (!reply) return fail("This preview is no longer available", "The chat it came from was closed or reloaded. Go back to the chat, press Save beside an answer, then Preview PDF.");
+  if (!reply) return fail("This preview is no longer available", "The page it came from was closed or reloaded. Go back to it, press Save again, then Preview PDF.");
   doc = reply;
   title.value = doc.title;
+  if (isPage()) {
+    document.body.classList.add("of-page");
+    find("#link-label").textContent = "Link to the page";
+    find("#name-chat").textContent = "Plain";
+    find("#about-chat").textContent = "Simple and compact";
+  }
   useLastChoices();
+  look = readLook(localStorage.getItem("look"));
+  showLook();
 
   const pictures = new Map(Object.entries(doc.linked));
   for (const id of doc.pictures) {
@@ -45,6 +56,7 @@ async function start() {
   trial.append(...blocks);
   await Promise.all([...trial.querySelectorAll("img")].map(settle));
   await document.fonts.ready;
+  if (look.logo) await find<HTMLImageElement>("#logo-now").decode().catch(() => {});
   const missing = trial.querySelectorAll(".missing").length;
   if (missing) {
     find("#notice").textContent = `${missing} picture${missing === 1 ? " is" : "s are"} missing. The document marks where.`;
@@ -71,6 +83,7 @@ function newSheet(size: Size): HTMLElement {
   const sheet = document.createElement("section");
   sheet.className = "sheet";
   sheet.dataset.size = size;
+  applyLook(sheet, look);
   const flow = document.createElement("div");
   flow.className = "flow";
   const footer = document.createElement("footer");
@@ -86,6 +99,8 @@ function heading(): HTMLElement {
   const h1 = document.createElement("h1");
   h1.textContent = title.value.trim() || "Untitled";
   h1.classList.toggle("long", h1.textContent.length > 60);
+  const own = letterhead(look);
+  if (own) head.append(own);
   head.append(h1);
   if (showDate.checked) {
     const p = document.createElement("p");
@@ -173,12 +188,83 @@ function useLastChoices() {
   wantsContents = last.contents;
 }
 
+const own = find<HTMLInputElement>("#look-own");
+const chosen = (name: string) => find<HTMLInputElement>(`[name=${name}]:checked`).value;
+
+/** Sets the controls to the look. */
+function showLook() {
+  find<HTMLSelectElement>("#look-font").value = look.font;
+  find<HTMLInputElement>(`[name=look-text][value="${look.text}"]`).checked = true;
+  find<HTMLInputElement>(`[name=look-margins][value="${look.margins}"]`).checked = true;
+  const listed = document.querySelector<HTMLInputElement>(`[name=look-colour][value="${look.colour}"]`);
+  if (!listed) own.value = look.colour;
+  (listed ?? find<HTMLInputElement>("[name=look-colour][value=own]")).checked = true;
+  find<HTMLInputElement>("#look-name").value = look.name;
+  showLogo();
+  if (JSON.stringify(look) !== JSON.stringify(USUAL)) find<HTMLDetailsElement>("#look").open = true;
+}
+
+function showLogo() {
+  const now = find<HTMLImageElement>("#logo-now");
+  now.hidden = find("#logo-off").hidden = !look.logo;
+  if (look.logo) now.src = look.logo;
+  else now.removeAttribute("src");
+}
+
+function keepLook() {
+  try {
+    localStorage.setItem("look", JSON.stringify(look));
+    return true;
+  } catch {
+    return false; // no room left: it still counts for this document
+  }
+}
+
+find("#look").addEventListener("input", (e) => {
+  if (e.target === own) find<HTMLInputElement>("[name=look-colour][value=own]").checked = true;
+  if ((e.target as Element).id === "look-logo") return;
+  const colour = chosen("look-colour");
+  look = {
+    ...look, font: find<HTMLSelectElement>("#look-font").value, text: Number(chosen("look-text")), margins: chosen("look-margins") as Look["margins"],
+    colour: colour === "own" ? own.value : colour, name: find<HTMLInputElement>("#look-name").value,
+  };
+  keepLook();
+});
+find("#look-logo").addEventListener("change", async (e) => {
+  const input = e.target as HTMLInputElement;
+  const file = input.files?.[0];
+  if (!file) return;
+  try {
+    look = { ...look, logo: await smallLogo(file) };
+    showLogo();
+    await find<HTMLImageElement>("#logo-now").decode();
+    find("#logo-says").textContent = keepLook() ? "It stays in this browser" : "It is too large to remember, so add it again next time";
+    if (blocks.length) draw();
+  } catch {
+    find("#logo-says").textContent = "This picture could not be opened. Try a PNG or JPEG file.";
+  }
+  input.value = "";
+});
+find("#logo-off").addEventListener("click", () => {
+  look = { ...look, logo: "" };
+  keepLook();
+  showLogo();
+  find("#look-logo").focus();
+  if (blocks.length) draw();
+});
+find("#look-reset").addEventListener("click", () => {
+  look = USUAL;
+  keepLook();
+  showLook();
+  if (blocks.length) draw();
+});
+
 let waiting = 0;
 document.querySelector("aside")!.addEventListener("input", (e) => {
   if (!blocks.length) return;
   if (e.target === showContents) wantsContents = showContents.checked;
   clearTimeout(waiting);
-  waiting = window.setTimeout(draw, e.target === title ? 200 : 0);
+  waiting = window.setTimeout(draw, (e.target as HTMLElement).matches("[type=text], [type=color]") ? 200 : 0);
   localStorage.setItem("choices", JSON.stringify({ ...picked(), date: showDate.checked, link: showLink.checked, contents: wantsContents }));
 });
 // Goes to the question without changing the address, which the page needs to find its document again.
@@ -197,7 +283,9 @@ find("#print").addEventListener("click", () => {
   draw();
   print();
 });
+// Each browser has its own words for this in its print window.
+if (import.meta.env.FIREFOX) find("#way").textContent = "Save to PDF";
 start().catch((error) => {
   console.error("ChatLeaf:", error);
-  fail("ChatLeaf could not prepare this preview", "Go back to the chat and press Preview PDF again. Save Markdown still works.");
+  fail("ChatLeaf could not prepare this preview", "Go back to the page it came from and press Preview PDF again. Save Markdown still works.");
 });

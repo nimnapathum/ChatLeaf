@@ -25,6 +25,8 @@ export interface SiteAdapter {
   title(): string;
   /** The part of the window where the chat shows, without the page's own bars. */
   view(): { top: number; left: number; right: number; bottom: number };
+  /** How long older messages can take to appear at the top, in milliseconds. */
+  olderWait?: number;
   /** The element that scrolls the chat. */
   scroller(): Element;
   listSections(): SectionRef[];

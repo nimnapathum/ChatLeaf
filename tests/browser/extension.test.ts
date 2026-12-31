@@ -46,7 +46,7 @@ test("works with the keyboard alone", async ({ open }) => {
   await expect(page.getByRole("button", { name: "Save Markdown" })).toBeFocused();
   await page.keyboard.press("Tab");
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("status").last()).toContainText("Copied as Markdown1 picture left out.");
+  await expect(page.getByRole("status").last()).toContainText("Copied with formatting");
   const text = await page.evaluate(() => navigator.clipboard.readText());
   expect(text).toContain("V=A\\cdot R\\cdot C");
   expect(text).toContain("*(Picture not included: Uploaded an image)*");

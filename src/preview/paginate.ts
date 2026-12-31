@@ -29,12 +29,14 @@ export function fillPages(blocks: HTMLElement[], newPage: () => HTMLElement) {
 const bottom = (el: Element) => el.getBoundingClientRect().bottom;
 const px = (value: string) => parseFloat(value) || 0;
 
-/** A heading, a question or a line ending in a colon belongs with what follows it. */
+/** A heading, a question, a line in bold or a line ending in a colon belongs with what follows it. */
 function introduces(el: Element | undefined): boolean {
   if (!el) return false;
   if (/^H([1-6]|R)$/.test(el.tagName)) return true;
   if (el.matches(".question")) return el.getBoundingClientRect().height < pageHeight / 3;
-  return el.matches("p, .line") && /:\s*$/.test(el.textContent ?? "") && el.getBoundingClientRect().height < pageHeight / 6;
+  const text = el.textContent?.trim() ?? "";
+  const bold = el.children.length === 1 && el.firstElementChild!.matches("strong") && el.firstElementChild!.textContent?.trim() === text && !!text;
+  return el.matches("p, .line") && (bold || text.endsWith(":")) && el.getBoundingClientRect().height < pageHeight / 6;
 }
 
 /** For anything that holds blocks: the page itself, lists, quotes and questions. */
@@ -113,36 +115,45 @@ function breaks(el: HTMLElement, code: boolean): Spot[] {
 function splitText(el: HTMLElement, limit: number, atTop: boolean, least: number): Rest {
   const style = getComputedStyle(el);
   const line = px(getComputedStyle(el.matches("pre") ? el.querySelector("code") ?? el : el).lineHeight) || 20;
-  // A range measures the letters. The line itself reaches a little lower.
-  const inner = limit - px(style.paddingBottom) - px(style.borderBottomWidth) - line * 0.18;
   const range = document.createRange();
   range.selectNodeContents(el);
+  // A range measures the letters. The line itself reaches a little lower.
+  const letters = Math.min(line, range.getClientRects()[0]?.height ?? line);
+  const inner = limit - px(style.paddingBottom) - px(style.borderBottomWidth) - (line - letters) / 2;
   const { top, bottom: end } = range.getBoundingClientRect();
-  const bottomAt = ([node, offset]: Spot) => {
+  const code = el.tagName === "PRE";
+  const bottomAt = (spots: Spot[], at: number) => {
+    // Browsers disagree about the height of an empty line of code. So measure to the last line with text, and count the empty ones.
+    let empty = 0;
+    for (; code && at > 0; at--, empty++) {
+      range.setStart(...spots[at - 1]!);
+      range.setEnd(...spots[at]!);
+      const words = range.toString();
+      if (!words.endsWith("\n") || words.trim()) break;
+    }
     range.setStart(el, 0);
-    range.setEnd(node, offset);
-    return range.getBoundingClientRect().bottom;
+    range.setEnd(...spots[at]!);
+    return range.getBoundingClientRect().bottom + empty * line;
   };
-  const lastAbove = (spots: Spot[], max: number): Spot | undefined => {
+  const lastAbove = (spots: Spot[], max: number): number => {
     let low = 0, high = spots.length; // the first spot that is too low
     while (low < high) {
       const middle = (low + high) >> 1;
-      if (bottomAt(spots[middle]!) <= max + 0.5) low = middle + 1;
+      if (bottomAt(spots, middle) <= max + 0.5) low = middle + 1;
       else high = middle;
     }
-    return spots[low - 1];
+    return low - 1;
   };
-  const code = el.tagName === "PRE";
   let spots = breaks(el, code);
-  let spot = lastAbove(spots, Math.min(inner, end - least * line + 1));
-  let kept = spot ? Math.round((bottomAt(spot) - top) / line) : 0;
+  let at = lastAbove(spots, Math.min(inner, end - least * line + 1));
+  const kept = at >= 0 ? Math.round((bottomAt(spots, at) - top) / line) : 0;
   if (kept < least) {
     if (!atTop) return null;
-    spot = lastAbove(spots, inner);
-    if (!spot && code) spot = lastAbove((spots = breaks(el, false)), inner); // one very long line
-    if (!spot) return null;
+    at = lastAbove(spots, inner);
+    if (at < 0 && code) at = lastAbove((spots = breaks(el, false)), inner); // one very long line
+    if (at < 0) return null;
   }
-  range.setStart(...spot!);
+  range.setStart(...spots[at]!);
   range.setEnd(el, el.childNodes.length);
   const tail = emptyCopy(el);
   tail.append(range.extractContents());

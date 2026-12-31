@@ -15,9 +15,12 @@ export type Draft = {
   warning?: string;
   /** Good to know, but nothing is wrong. */
   hint?: string;
+  /** On any website: whether a larger or smaller part can be taken. */
+  larger?: boolean;
+  smaller?: boolean;
 };
 
-type Actions = { open: () => void; choose: () => void; preview: () => Promise<void>; save: () => Promise<void>; copy: () => Promise<void>; includeQuestion: (on: boolean) => void };
+type Actions = { open: () => void; choose: () => void; preview: () => Promise<void>; save: () => Promise<void>; copy: () => Promise<void>; includeQuestion: (on: boolean) => void; resize?: (larger: boolean) => void };
 
 const MARGIN = 12;
 
@@ -40,21 +43,22 @@ export class Panel {
   private message: HTMLElement;
   private timer = 0;
 
-  constructor(actions: Actions) {
+  /** `page` is true on any website that is not a chat: there the card opens from the toolbar alone. */
+  constructor(actions: Actions, private page = false) {
     const shadow = this.host.attachShadow({ mode: "open" });
-    shadow.innerHTML = `<style>${styles}</style><div class="root">
+    shadow.innerHTML = `<style>${styles}</style><div class="root${page ? " page" : ""}">
       <div class="stage" hidden><div class="marks"></div></div>
       <button type="button" class="open" aria-haspopup="dialog" aria-expanded="false" title="Save this answer (${/Mac/.test(navigator.platform) ? "Option" : "Alt"}+Shift+S)" hidden>${ICONS.leaf}<span>Save</span></button>
       <section class="card" role="dialog" aria-labelledby="title" hidden>
-        <header><h2 id="title">Save this answer</h2><button type="button" class="icon close" aria-label="Close" title="Close (Esc)">${ICONS.close}</button></header>
+        <header><h2 id="title">${page ? "Save this page" : "Save this answer"}</h2><button type="button" class="icon close" aria-label="Close" title="Close (Esc)">${ICONS.close}</button></header>
         <div class="tray" aria-hidden="true" inert><div class="sheet"><div class="doc"></div></div></div>
         <div class="body">
           <div><p class="name"></p><p class="about"></p></div>
           <label class="switch"><span>Include my question</span><input type="checkbox" role="switch"></label>
           <p class="warn" hidden>${ICONS.alert}<span></span></p>
-          <div class="actions"><button type="button" class="primary preview" title="See the pages first, then save them"><span>Preview PDF</span></button><button type="button" class="second save" title="A text file for notes apps and editors"><span>Save Markdown</span></button><button type="button" class="second copy" aria-label="Copy as Markdown" title="Copy as Markdown, without pictures">${ICONS.copy}</button></div>
-          <button type="button" class="choose">${ICONS.ticks}<span>Choose several messages</span></button>
-          <p class="private">ChatLeaf reads this chat only to make your file, on this computer. It sends your chat to no one.</p>
+          <div class="actions"><button type="button" class="primary preview" title="See the pages first, then save them"><span>Preview PDF</span></button><button type="button" class="second save" title="A text file for notes apps and editors"><span>Save Markdown</span></button><button type="button" class="second copy" aria-label="Copy with formatting" title="Copy with formatting, for Word, Google Docs or email. Plain text editors get Markdown.">${ICONS.copy}</button></div>
+          <div class="part"><button type="button" class="choose">${ICONS.ticks}<span>${page ? "Choose another part" : "Choose several messages"}</span></button>${page ? `<button type="button" class="icon smaller" aria-label="Smaller part" title="Smaller part">${ICONS.minus}</button><button type="button" class="icon larger" aria-label="Larger part" title="Larger part">${ICONS.plus}</button>` : ""}</div>
+          <p class="private">${page ? "ChatLeaf reads this page only now that you asked, to make your file on this computer. It sends the page to no one." : "ChatLeaf reads this chat only to make your file, on this computer. It sends your chat to no one."}</p>
         </div>
       </section>
       <div class="message" role="status" hidden></div></div>`;
@@ -72,6 +76,9 @@ export class Panel {
     this.find(".preview").addEventListener("click", () => this.busy(this.find(".preview"), "Preparing…", actions.preview));
     this.find(".copy").addEventListener("click", () => this.busy(this.find(".copy"), "", actions.copy));
     this.find(".choose").addEventListener("click", actions.choose);
+    for (const name of ["smaller", "larger"]) this.root.querySelector(`.${name}`)?.addEventListener("click", (e) => {
+      if ((e.currentTarget as Element).getAttribute("aria-disabled") !== "true") actions.resize?.(name === "larger");
+    });
     document.addEventListener("pointerdown", (e) => {
       if (!e.composedPath().includes(this.host)) this.closeCard();
     }, true);
@@ -87,7 +94,18 @@ export class Panel {
 
   /** Puts the panel back if the page has removed it. */
   attach() {
-    if (!this.host.isConnected) document.documentElement.append(this.host);
+    if (this.host.isConnected) return;
+    document.documentElement.append(this.host);
+    // In Firefox, a website's protection can block our styles. A sheet made by script is not blocked,
+    // but Firefox accepts it only when it belongs to the page itself.
+    const shadow = this.host.shadowRoot!;
+    if (shadow.querySelector("style")!.sheet) return;
+    const pageWindow = (window as { wrappedJSObject?: typeof globalThis }).wrappedJSObject;
+    const pageShadow = (shadow as { wrappedJSObject?: ShadowRoot }).wrappedJSObject;
+    if (!pageWindow || !pageShadow) return;
+    const sheet = new pageWindow.CSSStyleSheet();
+    sheet.replaceSync(styles);
+    pageShadow.adoptedStyleSheets.push(sheet);
   }
 
   get cardIsOpen() {
@@ -117,9 +135,20 @@ export class Panel {
     const below = top + 36 + 8;
     const fits = below + h + MARGIN <= innerHeight;
     place(this.card, Math.max(MARGIN, Math.min(left + width - w, innerWidth - w - MARGIN)), fits ? below : Math.max(MARGIN, innerHeight - h - MARGIN));
+    if (this.page) {
+      // Beside the part when there is room, so that it does not hide what will be saved. Otherwise at the edge of the window.
+      const beside = [answer.right + MARGIN * 2, answer.left - w - MARGIN * 2].find((x) => x >= MARGIN && x + w + MARGIN <= view.right);
+      place(this.card, beside ?? view.right - w - MARGIN, Math.max(MARGIN, Math.min(answer.top, innerHeight - h - MARGIN)));
+      return this.mark(whole, view);
+    }
     // When the card has to move up, it goes beside its button instead of over it.
     if (!fits && left - w - 8 >= MARGIN) this.card.style.left = `${left - w - 8}px`;
 
+    this.mark(whole, view);
+  }
+
+  /** Crop marks around what will be saved. */
+  private mark(whole: Box, view: Box) {
     place(this.stage, view.left, view.top);
     this.stage.style.width = `${view.right - view.left}px`;
     this.stage.style.height = `${Math.max(0, view.bottom - view.top)}px`;
@@ -149,7 +178,7 @@ export class Panel {
 
   private afterMessage() {
     if (this.hasFocus && !this.message.contains(this.host.shadowRoot!.activeElement)) return;
-    const next = this.home() ?? (this.cardIsOpen ? this.find(".preview") : this.open.hidden ? undefined : this.open);
+    const next = this.home() ?? (this.cardIsOpen ? this.find(".preview") : this.open.hidden || this.page ? undefined : this.open);
     if (next) next.focus({ preventScroll: true });
     else this.leave();
   }
@@ -165,6 +194,7 @@ export class Panel {
     this.find(".warn").hidden = !draft.warning && !draft.hint;
     this.find(".warn").classList.toggle("calm", !draft.warning);
     this.find(".warn span").textContent = draft.warning ?? draft.hint ?? "";
+    for (const name of ["smaller", "larger"] as const) this.root.querySelector(`.${name}`)?.setAttribute("aria-disabled", String(!draft[name]));
     this.card.hidden = false;
     this.open.setAttribute("aria-expanded", "true");
     if (fresh) {
@@ -184,7 +214,7 @@ export class Panel {
     this.card.hidden = true;
     this.stage.hidden = true;
     this.open.setAttribute("aria-expanded", "false");
-    if (returnFocus) this.focusSave();
+    if (returnFocus) this.page ? this.leave() : this.focusSave();
   }
 
   /** A short note that goes away by itself. `reach` moves the keyboard to its button, which would be gone before anyone could tab to it. */

@@ -11,6 +11,8 @@ export type Page = {
   look(): Spot[];
   /** Waits until the copies of these messages are safe, because their pictures can disappear. */
   keep(ids: string[]): Promise<void>;
+  /** How long to wait at the top for older messages, when that differs from the usual. */
+  olderWait?: number;
   progress(part: number): void;
   signal: AbortSignal;
 };
@@ -120,7 +122,7 @@ export async function scrollThrough(page: Page, missing: () => "nothing" | "cont
         const last = edge();
         const start = Date.now();
         const held = spots;
-        while (Date.now() - start < (way === UP ? OLDER : NEWER) && atEnd(way) && edge() === last) {
+        while (Date.now() - start < (way === UP ? page.olderWait ?? OLDER : NEWER) && atEnd(way) && edge() === last) {
           await pause(100, signal);
           spots = page.look();
         }

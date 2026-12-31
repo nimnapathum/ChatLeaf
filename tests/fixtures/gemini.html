@@ -1,0 +1,65 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Google Gemini</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 system-ui;color:#1f1f1f;background:#fff}.app{display:grid;grid-template-columns:240px 1fr;height:100vh}nav{padding:18px;background:#f0f4f9;font-size:14px}nav a{display:block;margin:0 0 14px}
+main{position:relative;height:100vh;min-width:0}.chat-history{display:block;height:100%;overflow-y:auto;padding:30px 0 170px}.conversation-container{width:min(720px,100% - 48px);margin:0 auto 40px}
+chat-window,chat-window-content,.chat-history-scroll-container{display:block;height:100%}
+user-query,model-response,message-content,code-block{display:block}.query-content{margin:0 0 24px auto;width:fit-content;max-width:80%;padding:10px 18px;border-radius:20px;background:#e9eef6}.query-text p{margin:0}.file-preview-container img{display:block;margin:0 0 8px auto;border-radius:12px}
+.cdk-visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.markdown p{white-space:pre-wrap}table{width:100%;border-collapse:collapse}td,th{padding:6px 0;border-bottom:1px solid #ddd;text-align:left}
+.code-block{border-radius:12px;background:#f0f4f9;padding:12px 16px}.math-block{text-align:center;margin:12px 0}.image-button{border:0;padding:0;background:none}
+input-container{position:absolute;inset:auto 0 0;display:block;padding:0 0 20px;background:linear-gradient(#fff0,#fff 30%)}rich-textarea{display:block;width:min(760px,100% - 32px);height:90px;margin:auto;padding:16px 22px;border:1px solid #ccc;border-radius:26px;background:#fff;color:#777}
+</style></head><body><!-- Invented chat. The structure follows a report from one chat (31 December 2026). Code, equations and pictures are built as other open source projects describe them. -->
+<div class="app"><nav><infinite-scroller><a data-test-id="conversation" class="conversation">Bread that rises</a><a data-test-id="conversation" class="conversation selected"><div class="conversation-title">Rain garden plan</div></a></infinite-scroller></nav>
+<main><chat-window><chat-window-content><div class="chat-history-scroll-container"><infinite-scroller class="chat-history" data-test-id="chat-history-container">
+<div class="conversation-container message-actions-hover-boundary ng-star-inserted" id="aa01"><user-query class="ng-star-inserted"><span class="user-query-container"><user-query-content class="user-query-container"><div class="user-query-container"><div class="file-preview-container"><img data-draw="150x100" alt="my garden.png"><img width="20" height="20" alt="icon"></div>
+<div class="query-content"><div class="query-bubble-anchor"><span><span class="horizontal-container"><div class="query-text gds-body-l" dir="ltr"><h5 class="cdk-visually-hidden screen-reader-user-query-label">You said</h5><p class="query-text-line" dir="auto"><span>Plan a rain garden for a small yard.</span></p><p class="query-text-line" dir="auto"><span>Keep it *cheap*.</span></p><p class="query-text-line" dir="auto"><br></p><p class="query-text-line" dir="auto"><span>I live in the hills.</span></p></div></span></span></div></div>
+<div class="luminous-actions-container"><gem-icon-button data-test-id="prompt-copy-button"><button aria-label="Copy prompt"></button></gem-icon-button></div></div></user-query-content></span></user-query>
+<model-response class="ng-star-inserted"><div><response-container><div class="response-container"><div class="response-container-header"><img data-draw="80x80" alt="Gemini"></div><div class="presented-response-container"><div class="response-container-content"><div class="response-content">
+<model-thoughts><message-content><div class="markdown"><p>Private thinking</p></div></message-content></model-thoughts><thinking-overlay></thinking-overlay><div class="model-response-label-announcer" aria-busy="false"><h6 class="cdk-visually-hidden">Gemini said</h6></div>
+<model-response-content><div class="collapsible-content-wrapper"><structured-content-container class="model-response-text"><div class="container"><message-content id="message-content-id-r1"><div class="markdown markdown-main-panel" aria-busy="false" dir="ltr"><p data-path-to-node="0">Dig a shallow bed where water already collects.</p>
+<h3 data-path-to-node="1">What to plant</h3>
+<div class="horizontal-scroll-wrapper md-has-block-component"><div class="table-block-component"><response-element class="no-md"><table-block><div class="table-block"><div class="table-content-wrapper"><div class="table-content"><table data-path-to-node="2"><thead><tr><th><span>Plant</span></th><th><span>Likes</span></th></tr></thead><tbody><tr><td><span><b>Sedge</b></span></td><td><span>Wet feet</span></td></tr><tr><td><span><b>Yarrow</b></span></td><td><span>Dry edges</span></td></tr></tbody></table></div></div><div class="table-footer hide-on-print hide-from-message-actions"><gem-icon-button><button aria-label="More"></button></gem-icon-button><span>Export to Sheets</span></div></div></table-block></response-element></div></div>
+<p data-path-to-node="3">Read <response-element class="no-md"><link-block><a href="https://www.google.com/url?q=https%3A%2F%2Fgarden.example%2Fguide&amp;sa=E">the garden guide</a></link-block></response-element> first.</p>
+<div class="attachment-container generated-images"><response-element><generated-image><single-image><div class="image-container"><button class="image-button"><img class="image" data-draw="360x240" alt="A stone wall around a rain garden"></button></div></single-image></generated-image></response-element></div>
+<div class="attachment-container unknown md-has-block-component"><response-element class="no-md"><follow-up><div class="follow-up-container hide-from-message-actions"><div class="follow-up-text">Shall I draw it?</div><div class="follow-up-button-container"><button class="follow-up-button"><span>Draw it</span></button></div></div></follow-up></response-element></div></div></message-content></div></structured-content-container></div></model-response-content><div class="response-footer complete"><sources-list></sources-list></div></div></div>
+<div class="response-container-footer"><message-actions class="hide-on-print"><button aria-label="Copy"></button><span>Actions</span></message-actions></div></div></div></response-container></div></model-response></div>
+<div class="conversation-container message-actions-hover-boundary ng-star-inserted" id="aa02"><user-query><div class="query-content"><div class="query-text"><h5 class="cdk-visually-hidden">You said</h5><p class="query-text-line" dir="auto">Work out the water it holds</p></div></div></user-query>
+<model-response><response-container><div class="response-content"><message-content id="message-content-id-r2"><div class="markdown" aria-busy="false"><p>The volume is <span class="math-inline" data-math="V = A \cdot d"><span class="katex"><span class="katex-html" aria-hidden="true">V=A⋅d</span></span></span> for one rain.</p>
+<div class="math-block" data-math="V = 12 \times 0.2"><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true">V=12×0.2</span></span></span></div>
+<response-element><code-block><div class="code-block"><div class="code-block-decoration header-formatted gds-title-s"><span>Python</span><div class="buttons"><button aria-label="Copy code"></button></div></div><div class="formatted-code-block-internal-container"><div class="animated-opacity"><pre><code role="text" data-test-id="code-content" class="code-container formatted"><span class="hljs-attr">area</span> = 12
+<span class="hljs-keyword">for</span> month in range(3):
+    print(area * month)
+
+print("done")
+</code></pre></div></div></div></code-block></response-element>
+<ul><li><p>Plant in spring.</p></li><li><p>Mulch once a year.</p></li></ul></div></message-content><div class="response-footer complete"></div></div></response-container></model-response></div>
+</infinite-scroller></div></chat-window-content>
+<input-container><input-area-v2><rich-textarea><div class="ql-editor" contenteditable="true" role="textbox">Ask Gemini</div></rich-textarea></input-area-v2></input-container></chat-window></main></div>
+<script>
+  for (const img of document.querySelectorAll("[data-draw]")) {
+    const [w, h] = img.dataset.draw.split("x").map(Number), c = Object.assign(document.createElement("canvas"), { width: w, height: h }), x = c.getContext("2d");
+    x.fillStyle = "#bcd8e2"; x.fillRect(0, 0, w, h); x.fillStyle = "#6f9a5b"; x.fillRect(0, h * .6, w, h); x.fillStyle = "#c98b3c"; x.fillRect(w * .6, h * .4, w * .1, h * .3);
+    img.width = w; img.height = h; img.removeAttribute("data-draw");
+    c.toBlob((b) => { img.src = URL.createObjectURL(b); });
+  }
+  /** Older messages come from the server when you scroll to the top. */
+  const scroller = document.querySelector(".chat-history"), pattern = document.querySelector("#aa02");
+  let older = Number(new URLSearchParams(location.search).get("older") ?? 0), loading = false;
+  scroller.scrollTop = 1e9;
+  scroller.addEventListener("scroll", () => {
+    if (scroller.scrollTop > 40 || !older || loading) return;
+    loading = true;
+    setTimeout(() => {
+      const before = scroller.scrollHeight - scroller.scrollTop;
+      for (let i = 0; i < 5 && older; i++, older--) {
+        const turn = pattern.cloneNode(true);
+        turn.id = "old" + older;
+        turn.querySelector(".query-text-line").textContent = "Question " + older + "?";
+        turn.querySelector(".markdown").replaceChildren(Object.assign(document.createElement("p"), { textContent: "Answer " + older + "." }));
+        turn.style.height = "300px";
+        scroller.prepend(turn);
+      }
+      scroller.scrollTop = scroller.scrollHeight - before;
+      loading = false;
+    }, 3000);
+  });
+</script></body></html>

@@ -5,6 +5,8 @@ export type Tools = {
   children: (el: Node) => Node[];
   /** Adds a picture. One without a usable address is reported as missing, never skipped in silence. */
   picture: (src: string, alt: string) => Node[];
+  /** Puts loose text between blocks into paragraphs. */
+  blocks: (nodes: Node[]) => Node[];
 };
 
 /**
@@ -90,7 +92,7 @@ export function clean(roots: Element[], options: { rule?: Rule; idPrefix: string
     if (node.nodeType === Node.TEXT_NODE) return text(node);
     if (!(node instanceof Element)) return [];
     const tag = node.tagName.toUpperCase();
-    const special = options.rule?.(node, { doc, children, picture: addPicture });
+    const special = options.rule?.(node, { doc, children, picture: addPicture, blocks });
     if (special) return special;
     if (DROP.has(tag) || node.hasAttribute("hidden") || node.getAttribute("aria-hidden") === "true") return [];
 
@@ -193,10 +195,24 @@ export function clean(roots: Element[], options: { rule?: Rule; idPrefix: string
   }
 
   function table(node: HTMLTableElement): Node[] {
-    const rows = [...node.rows].map((row) =>
-      make("tr", [...row.cells].map((cell) => make(cell.tagName, inline(children(cell), () => make("br"))))),
-    );
-    return rows.length ? [make("table", [make("tbody", rows)])] : [];
+    // A cell that covers several places is followed by empty ones, so that every column keeps its place.
+    const covered: number[] = [];
+    const rows = [...node.rows].map((row) => {
+      const cells: Node[] = [];
+      const fill = () => {
+        for (; covered[cells.length]; ) covered[cells.length]!--, cells.push(make("td"));
+      };
+      for (const cell of row.cells) {
+        fill();
+        const at = cells.length, wide = Math.min(cell.colSpan, 50);
+        cells.push(make(cell.tagName, inline(children(cell), () => make("br"))), ...Array.from({ length: wide - 1 }, () => make(cell.tagName)));
+        for (let i = at; i < at + wide; i++) covered[i] = Math.min(cell.rowSpan || 1, node.rows.length) - 1;
+      }
+      fill();
+      return make("tr", cells);
+    });
+    const caption = node.caption ? inline(children(node.caption), space) : [];
+    return rows.length ? [...(isEmpty(caption) ? [] : [make("p", [make("strong", caption)])]), make("table", [make("tbody", rows)])] : [];
   }
 
   const body = make("div", blocks(roots.flatMap(walk)));

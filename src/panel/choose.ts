@@ -2,13 +2,14 @@ import type { SectionRef, SiteAdapter } from "../adapters/types";
 import type { ExportDoc } from "../core/export-doc";
 import { loadCode } from "../core/load-code";
 import { toMarkdown } from "../core/markdown";
+import { richText } from "../core/rich-text";
 import { bookmark } from "../core/scrolling";
 import { download, markdownFile } from "../core/save";
 import { scrollThrough, type Spot } from "../core/scroll-through";
 import { Selection, type Look } from "../core/selection";
 import { ICONS } from "./icons";
 import type { Box, Panel } from "./panel";
-import { boxOf, join, plural } from "./shared";
+import { boxOf, copyAndTell, join, losses, plural } from "./shared";
 
 /** Choosing several messages: a tick beside each one, crop marks around the ticked ones, and a bar to save them. */
 export class Chooser {
@@ -56,7 +57,7 @@ export class Chooser {
       <div class="buttons"><button type="button" class="primary" data-do="preview"><span>Preview PDF</span></button>
       <button type="button" class="second" data-do="save"><span>Save Markdown</span></button>
       <div class="more"><button type="button" class="icon" data-do="more" aria-label="More options" title="More options" aria-haspopup="true" aria-expanded="false">${ICONS.more}</button>
-        <div class="menu" hidden><button type="button" data-do="copy">Copy as Markdown</button><button type="button" data-do="clear">Untick all</button>
+        <div class="menu" hidden><button type="button" data-do="rich">Copy with formatting</button><button type="button" data-do="copy">Copy as Markdown</button><button type="button" data-do="clear">Untick all</button>
         <label class="switch"><span>Tick the question with each answer</span><input type="checkbox" role="switch" checked></label></div></div>
       <button type="button" class="icon" data-do="stop" aria-label="Stop choosing" title="Stop choosing (Esc)">${ICONS.close}</button></div>`;
     this.menu = this.bar.querySelector(".menu")!;
@@ -258,6 +259,7 @@ export class Chooser {
       const reached = await scrollThrough({
         scroller: this.site.scroller(),
         view: () => this.site.view(),
+        olderWait: this.site.olderWait,
         look: () => this.spots(selection),
         keep: async (ids) => {
           await selection.keep(ids);
@@ -447,7 +449,7 @@ export class Chooser {
     text.textContent = this.filling ? "Loading long code. Esc stops it." : !waiting && this.result ? this.result : waiting ? "Some messages have not loaded yet. Scroll past them to add them."
       : n > 3 ? "Hold Shift and click to tick a whole stretch." : n ? "Ticks stay when you scroll." : "Press the box beside each message you want.";
     text.classList.toggle("alert", waiting && !this.filling);
-    for (const name of ["preview", "save", "copy", "clear"]) this.button(name).setAttribute("aria-disabled", String(!n));
+    for (const name of ["preview", "save", "rich", "copy", "clear"]) this.button(name).setAttribute("aria-disabled", String(!n));
   }
 
   private showMenu(open: boolean) {
@@ -474,7 +476,7 @@ export class Chooser {
       this.draw();
       this.button("more").focus();
     }
-    if (name === "copy") void this.copy();
+    if (name === "rich" || name === "copy") void this.copy(name === "rich");
     if (name === "preview" || name === "save") void this.panel.busy(this.button(name), "Preparing…", () => this.finish(name));
   }
 
@@ -546,27 +548,26 @@ export class Chooser {
     }
   }
 
-  private async copy() {
-    const pictures = this.selection.pictureCount;
+  private async copy(formatted: boolean) {
+    const count = this.selection.pictureCount;
     try {
       if (!(await this.fillTicked())) return;
-      const text = toMarkdown(this.document(), () => undefined);
-      const copied = await navigator.clipboard.writeText(text).then(() => true, () => false);
-      // The browser allows copying only soon after a click, and loading code can take longer than that.
-      if (!copied) {
-        return this.panel.problem("The text is ready to copy", "The browser needs one more click before it allows that.", [
-          { label: "Copy now", run: () => void navigator.clipboard.writeText(text).then(() => this.panel.note("Copied as Markdown")) },
-          { label: "Cancel", run() {} },
-        ]);
-      }
-      this.panel.note(`Copied ${plural(this.selection.size, "message")} as Markdown`, [
+      const messages = plural(this.selection.size, "message");
+      const notes = [
         this.selection.waiting ? "Messages that were not loaded are left out." : "",
         this.selection.incompleteCode ? "Some lines of code are missing. The text marks where." : "",
-        pictures ? `${plural(pictures, "picture")} left out. Save Markdown keeps pictures.` : "",
-      ].filter(Boolean).join(" "));
+      ];
+      const doc = this.document();
+      if (formatted) {
+        const { assets, linked } = await this.selection.pictures();
+        const copy = await richText({ ...doc, assets, linked });
+        await copyAndTell(this.panel, copy, `Copied ${messages} with formatting`, [...notes, ...losses(copy)]);
+      } else {
+        await copyAndTell(this.panel, { text: toMarkdown(doc, () => undefined) }, `Copied ${messages} as Markdown`, [...notes, count ? `${plural(count, "picture")} left out. Save Markdown keeps pictures.` : ""]);
+      }
     } catch (error) {
       console.error("ChatLeaf:", error);
-      this.panel.problem("The text could not be copied", "Click the page once, then try again.", [{ label: "Try again", run: () => void this.copy() }, { label: "Close", run() {} }]);
+      this.panel.problem("The text could not be copied", "Click the page once, then try again.", [{ label: "Try again", run: () => void this.copy(formatted) }, { label: "Close", run() {} }]);
     }
     this.button("more").focus();
   }

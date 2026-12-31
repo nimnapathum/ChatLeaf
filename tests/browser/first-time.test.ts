@@ -140,6 +140,7 @@ test("the toolbar window helps on another website and when something is wrong", 
   await window.reload();
   await expect(window.getByRole("button", { name: "Open ChatGPT" })).toBeVisible();
   await shot(window, "first-elsewhere");
-  const [tab] = await Promise.all([window.context().waitForEvent("page"), window.getByRole("button", { name: "Open ChatGPT" }).click()]);
-  await expect.poll(() => tab.url()).toBe("https://chatgpt.com/");
+  await window.evaluate(() => { (globalThis as any).chrome.tabs.create = (tab: { url: string }) => { document.title = tab.url; return new Promise(() => {}); }; });
+  await window.getByRole("button", { name: "Open ChatGPT" }).click();
+  await expect(window).toHaveTitle("https://chatgpt.com/");
 });

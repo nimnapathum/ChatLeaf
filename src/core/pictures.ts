@@ -8,7 +8,8 @@ export type Collected = { assets: Asset[]; linked: Record<string, string>; faile
 
 /**
  * Copies the pictures. One from another website may refuse to be read;
- * its web address is kept instead. Anything else that fails is reported.
+ * its web address is kept instead. Anything else that fails is reported,
+ * also a picture of the chat's own website: its address works only while you are signed in.
  */
 export async function collectPictures(refs: PictureRef[]): Promise<Collected> {
   const out: Collected = { assets: [], linked: {}, failed: [] };
@@ -16,14 +17,14 @@ export async function collectPictures(refs: PictureRef[]): Promise<Collected> {
   results.forEach((result, i) => {
     const ref = refs[i]!;
     if (result) out.assets.push({ id: ref.id, name: pictureName(out.assets.length + 1, ref.alt, EXTENSION[result.type]!), ...result });
-    else if (/^https?:/.test(ref.src)) out.linked[ref.id] = ref.src;
+    else if (/^https?:/.test(ref.src) && new URL(ref.src).origin !== location.origin) out.linked[ref.id] = ref.src;
     else out.failed.push(ref);
   });
   return out;
 }
 
 async function read(ref: PictureRef): Promise<{ type: string; data: Uint8Array } | undefined> {
-  const response = await fetch(ref.src, { credentials: "omit", signal: AbortSignal.timeout(15_000) });
+  const response = await fetch(ref.src, { credentials: "same-origin", signal: AbortSignal.timeout(15_000) });
   if (!response.ok) return undefined;
   const type = (response.headers.get("content-type") ?? "").split(";")[0]!.trim().toLowerCase();
   if (!EXTENSION[type]) return undefined;
@@ -60,5 +61,7 @@ export function pictureName(number: number, alt: string, extension: string): str
 }
 
 export function fileName(title: string, max = 80): string {
-  return title.normalize("NFC").replace(/[^\p{L}\p{M}\p{N}]+/gu, "-").slice(0, max).replace(/^-+|-+$/g, "");
+  const name = title.normalize("NFC").replace(/[^\p{L}\p{M}\p{N}]+/gu, "-").slice(0, max).replace(/^-+|-+$/g, "").replace(/[\uD800-\uDBFF]$/, "");
+  // Windows keeps these names for devices and refuses files called that.
+  return /^(con|prn|aux|nul|com\d|lpt\d)$/i.test(name) ? `${name}-chat` : name;
 }

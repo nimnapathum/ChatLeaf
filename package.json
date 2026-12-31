@@ -1,7 +1,7 @@
 {
   "name": "chatleaf",
-  "version": "0.9.1",
-  "description": "Save the ChatGPT answers you choose as a styled PDF or clean Markdown, with pictures.",
+  "version": "0.13.0",
+  "description": "Save ChatGPT, Claude and Gemini answers, or a part of any web page, as a styled PDF or clean Markdown, with pictures.",
   "license": "MIT",
   "private": true,
   "type": "module",
@@ -11,12 +11,15 @@
   "scripts": {
     "dev": "wxt",
     "build": "wxt build",
-    "zip": "wxt zip",
-    "store:check": "node store/check-package.mjs",
-    "store:images": "playwright test --config store/playwright.config.ts",
+    "build:firefox": "wxt build -b firefox",
     "check": "tsc --noEmit",
     "test": "vitest run",
     "test:browser": "playwright test",
+    "test:firefox": "playwright test --config tests/firefox/playwright.config.ts",
+    "test:linux": "docker run --rm --network none --shm-size=1g -v \"$PWD\":/project:ro chatleaf-test sh /project/tests/linux/run.sh",
+    "zip": "wxt zip",
+    "store:check": "node store/check-package.mjs",
+    "store:images": "playwright test --config store/playwright.config.ts",
     "prepare": "wxt prepare"
   },
   "dependencies": {

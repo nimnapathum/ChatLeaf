@@ -10,6 +10,8 @@ export type Request =
   | { type: "status" }
   | { type: "open"; index: number }
   | { type: "choose" }
+  /** On any other website: save its main part, or let someone pick one. */
+  | { type: "page"; pick: boolean }
   | { type: "preview"; key: string }
   | { type: "document"; key: string }
   | { type: "picture"; key: string; id: string };

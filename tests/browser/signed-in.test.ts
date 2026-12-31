@@ -107,7 +107,7 @@ test("the toolbar window explains what to do elsewhere", async ({ open, popup })
   await shot(window, "popup-unreadable");
   await page.close();
   await window.reload();
-  await expect(window.getByRole("status")).toContainText("Open a ChatGPT chat");
+  await expect(window.getByRole("status")).toContainText("ChatLeaf works in ChatGPT, Claude, and Gemini");
   await shot(window, "popup-elsewhere");
 });
 

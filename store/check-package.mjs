@@ -22,7 +22,7 @@ check(manifest.version === pkg.version, `The package has version ${manifest.vers
 check(manifest.description.length <= 132, `The description has ${manifest.description.length} characters. 132 is the limit.`);
 check(!/gpt|openai/i.test(manifest.name), "The name uses another company's trademark.");
 for (const key of ["permissions", "optional_permissions", "host_permissions", "optional_host_permissions"]) check(!manifest[key]?.length, `The manifest asks for ${key}: ${manifest[key]}. Explain it in store/privacy-answers.md, or remove it.`);
-check(JSON.stringify(manifest.content_scripts.flatMap((c) => c.matches)) === '["https://chatgpt.com/*"]', "ChatLeaf runs on other websites than the store text says.");
+check(JSON.stringify(manifest.content_scripts.flatMap((c) => c.matches)) === '["https://chatgpt.com/*"]', "ChatLeaf runs on other websites than the store text says. Make the package with: npm run zip");
 check(readFileSync("store/listing.md", "utf8").includes(`| ${manifest.description} |`), "The summary in store/listing.md differs from the package.");
 
 const own = /^(manifest\.json|background\.js|popup\.html|preview\.html|THIRD-PARTY-LICENSES\.txt|(chunks|content-scripts)\/[\w-]+\.js|assets\/[\w-]+\.(css|woff2)|icon\/\d+\.png)$/;

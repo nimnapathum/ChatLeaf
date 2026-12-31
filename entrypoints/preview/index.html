@@ -24,7 +24,7 @@
       <fieldset class="field">
         <legend>Style</legend>
         <div class="sizes styles">
-          <label><input type="radio" name="style" value="chat" aria-describedby="about-chat"><span class="thumb chat" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Chat</span><small id="about-chat">Looks like the conversation</small></label>
+          <label><input type="radio" name="style" value="chat" aria-describedby="about-chat"><span class="thumb chat" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="name-chat">Chat</span><small id="about-chat">Looks like the conversation</small></label>
           <label><input type="radio" name="style" value="report" aria-describedby="about-report"><span class="thumb report" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Report</span><small id="about-report">Reads like a document</small></label>
         </div>
       </fieldset>
@@ -38,14 +38,66 @@
       <fieldset class="field shows">
         <legend>Show under the title</legend>
         <label><input type="checkbox" id="show-date">Date saved</label>
-        <label><input type="checkbox" id="show-link">Link to the chat</label>
+        <label><input type="checkbox" id="show-link"><span id="link-label">Link to the chat</span></label>
         <label id="contents-choice" hidden><input type="checkbox" id="show-contents">Contents with page numbers</label>
       </fieldset>
+      <details id="look">
+        <summary>Your own look</summary>
+        <div class="field">
+          <label for="look-font">Font</label>
+          <select id="look-font">
+            <option value="">Usual for this style</option>
+            <option value="plain">Plain, like Helvetica</option>
+            <option value="book">Book, like Charter</option>
+            <option value="classic">Classic, like Times</option>
+            <option value="typewriter">Typewriter, like Courier</option>
+          </select>
+        </div>
+        <fieldset class="field">
+          <legend>Text size</legend>
+          <div class="sizes three">
+            <label><input type="radio" name="look-text" value="0.9"><span>Small</span></label>
+            <label><input type="radio" name="look-text" value="1" checked><span>Normal</span></label>
+            <label><input type="radio" name="look-text" value="1.15"><span>Large</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="field">
+          <legend>Margins</legend>
+          <div class="sizes three">
+            <label><input type="radio" name="look-margins" value="narrow"><span>Narrow</span></label>
+            <label><input type="radio" name="look-margins" value="" checked><span>Normal</span></label>
+            <label><input type="radio" name="look-margins" value="wide"><span>Wide</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="field">
+          <legend>Colour of headings and links</legend>
+          <div class="colours">
+            <label title="Usual"><input type="radio" name="look-colour" value="" aria-label="Usual" checked><i class="usual"></i></label>
+            <label title="Blue"><input type="radio" name="look-colour" value="#1d4ed8" aria-label="Blue"><i style="background:#1d4ed8"></i></label>
+            <label title="Green"><input type="radio" name="look-colour" value="#1b7044" aria-label="Green"><i style="background:#1b7044"></i></label>
+            <label title="Plum"><input type="radio" name="look-colour" value="#86297a" aria-label="Plum"><i style="background:#86297a"></i></label>
+            <label title="Red"><input type="radio" name="look-colour" value="#b3261e" aria-label="Red"><i style="background:#b3261e"></i></label>
+            <label title="Your own colour"><input type="radio" name="look-colour" value="own" aria-label="Your own colour"><input type="color" id="look-own" value="#0b6480" aria-label="Pick your own colour"></label>
+          </div>
+          <small>A light colour is made darker, so the words stay easy to read.</small>
+        </fieldset>
+        <div class="field">
+          <label for="look-name">Your name or company</label>
+          <input id="look-name" class="text" type="text" autocomplete="off" maxlength="80">
+          <small>Above the title, on the first page</small>
+        </div>
+        <div class="field">
+          <label for="look-logo">Logo</label>
+          <div class="logo"><img id="logo-now" alt="Your logo" hidden><input id="look-logo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml,image/gif"><button type="button" id="logo-off" hidden>Remove</button></div>
+          <small id="logo-says" role="status">It stays in this browser</small>
+        </div>
+        <button type="button" id="look-reset">Use the usual look</button>
+      </details>
     </div>
     <div class="finish">
       <p id="count" role="status">Preparing the pages…</p>
       <button type="button" id="print" disabled>Save as PDF</button>
-      <p class="hint">Your browser’s print window opens. Choose <b>Save as PDF</b> there.</p>
+      <p class="hint">Your browser’s print window opens. Choose <b id="way">Save as PDF</b> there.</p>
     </div>
   </aside>
   <script type="module" src="./main.ts"></script>

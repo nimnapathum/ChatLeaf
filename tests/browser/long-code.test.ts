@@ -44,8 +44,8 @@ test("saves every line when long lines wrap", async ({ open }) => {
 test("previews and copies every line", async ({ open }) => {
   const page = await open(await withCode(signedInChat), CHAT);
   await openCard(page);
-  await page.getByRole("button", { name: "Copy as Markdown" }).click();
-  await expect(page.getByText("Copied as Markdown")).toBeVisible({ timeout: 10_000 });
+  await page.getByRole("button", { name: "Copy with formatting" }).click();
+  await expect(page.getByText("Copied with formatting")).toBeVisible({ timeout: 10_000 });
   expect(codeIn(await page.evaluate(() => navigator.clipboard.readText()))).toBe(CODE);
 
   await openCard(page);

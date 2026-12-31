@@ -1,10 +1,10 @@
 import { readFileSync } from "node:fs";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { chatgpt } from "../../src/adapters/chatgpt";
 import { describePage } from "../../src/core/describe-page";
 import type { ExportDoc } from "../../src/core/export-doc";
 import { toMarkdown } from "../../src/core/markdown";
-import { cleanSvg, fileName, pictureName } from "../../src/core/pictures";
+import { cleanSvg, collectPictures, fileName, pictureName } from "../../src/core/pictures";
 import { unzipSync, strFromU8 } from "fflate";
 import { markdownFile } from "../../src/core/save";
 
@@ -177,10 +177,19 @@ describe("page details", () => {
 });
 
 describe("files", () => {
+  it("links to a picture elsewhere, but reports one that only opens while signed in", async () => {
+    vi.stubGlobal("fetch", () => Promise.reject(new Error("refused")));
+    const elsewhere = { id: "a", src: "https://garden.example/a.png", alt: "" }, own = { id: "b", src: `${location.origin}/files/b`, alt: "" };
+    expect(await collectPictures([elsewhere, own])).toEqual({ assets: [], linked: { a: elsewhere.src }, failed: [own] });
+    vi.unstubAllGlobals();
+  });
   it("makes safe names in any language", () => {
     expect(fileName('Tank / size: "90%"?')).toBe("Tank-size-90");
     expect(fileName("වැසි ජල ටැංකිය")).toBe("වැසි-ජල-ටැංකිය");
     expect(fileName("../../etc")).toBe("etc");
+    expect(fileName("Aux")).toBe("Aux-chat"); // a name that Windows refuses
+    expect(fileName("com1")).toBe("com1-chat");
+    expect(fileName("Console")).toBe("Console");
     expect(pictureName(2, "tank diagram.png", "webp")).toBe("02-tank-diagram.webp");
   });
   it("packs pictures into a zip that the text points at", async () => {
